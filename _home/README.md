@@ -40,8 +40,13 @@ always-pass test key.
 
 Prerequisites: Node.js 20 or later, npm.
 
-- **Edit the content:** all text is plain HTML in [public/index.html](public/index.html),
-  marked with `<!-- EDIT: ... -->` comments (profile, bio, latest blog post). Privacy text:
+- **Edit the content:** all text is in [content.md](content.md): page title, search
+  description, profile, links and latest blog post at the top (`key: value`), the bio
+  below (`## ` heading, then paragraphs separated by a blank line). Save, then
+  `npm run build` (dev and deploy run it for you). The build stops with a clear error if
+  a field is missing or a link isn't `https://`.
+- `public/index.html` is generated (git-ignored): change the layout in
+  [template.html](template.html), never the generated file. Privacy text:
   [public/privacy.html](public/privacy.html). Styles: [public/app.css](public/app.css).
 - `public/lib/` is copied from skillbook `code-standard`: never edit it here.
 - Run locally: see [Quick start](#quick-start). `.dev.vars` is git-ignored.
@@ -55,12 +60,15 @@ Prerequisites: Node.js 20 or later, npm.
 | `FROM_EMAIL` | `wrangler.jsonc` vars | Sender of contact-form mail, on the onboarded domain |
 | `CONTACT_EMAIL` | secret | Inbox for messages; also the address shown after the check |
 | `TURNSTILE_SECRET` | secret | Turnstile secret key |
-| `turnstile-sitekey` | `<meta>` in `public/index.html` | Turnstile site key (public) |
+| `turnstile-sitekey` | `<meta>` in `template.html` | Turnstile site key (public) |
 
 Secrets live in Cloudflare (`npx wrangler secret put <NAME>`) and locally in `.dev.vars`.
 
 ## Architecture
 
+- **Build** ([build.js](build.js)): `content.md` + `template.html` → `public/index.html`,
+  with title, description, canonical, Open Graph and schema.org `Person` for search
+  engines and link previews. `public/robots.txt` and `public/sitemap.xml` are static.
 - **Static page** (`public/`): served by Cloudflare straight from the assets store, with
   security headers from [public/_headers](public/_headers).
 - **Worker** ([src/worker.js](src/worker.js)): runs only for `/api/*`.
@@ -78,7 +86,7 @@ Secrets live in Cloudflare (`npx wrangler secret put <NAME>`) and locally in `.d
 First time:
 
 1. **Turnstile:** dashboard → Turnstile → add widget for `abdyas.dev` (mode: Managed).
-   Put the site key in `public/index.html`; keep the secret key for step 3.
+   Put the site key in `template.html`; keep the secret key for step 3.
 2. **Email sending:** dashboard → Email → onboard `abdyas.dev` for sending, and verify the
    inbox that receives messages as a destination address (Free plan: verified addresses only).
 3. **Secrets:**

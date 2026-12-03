@@ -1,10 +1,24 @@
 <!doctype html>
+<!-- Template for public/index.html. Edit text in content.md; run `npm run build`. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yasin Abdullah · Software Engineer, Defensive Security</title>
-<meta name="description" content="Software Engineer | Defensive Security. Security & AI Enthusiast.">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta name="author" content="{{name}}">
+<meta name="color-scheme" content="light dark">
+<!-- Link previews (LinkedIn, WhatsApp, X, Slack) -->
+<meta property="og:type" content="profile">
+<meta property="og:url" content="{{url}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{url}}me.jpg">
+<meta property="og:image:alt" content="{{name}}">
+<meta name="twitter:card" content="summary">
+<!-- Search engines: who this page is about (data, not code; CSP doesn't run it) -->
+<script type="application/ld+json">{{person_json}}</script>
 <!-- EDIT: Turnstile site key (public; the secret lives in Cloudflare, never here). -->
 <meta name="turnstile-sitekey" content="REPLACE_WITH_TURNSTILE_SITE_KEY">
 <!-- Applies the saved theme before first paint, so the page never flashes the wrong one. -->
@@ -30,13 +44,13 @@
 
   <main class="frame">
     <div class="row split">
-      <!-- EDIT: profile -->
+      <!-- Profile: name, role and tag come from content.md -->
       <section class="cell profile" aria-label="Profile">
-        <img class="fx d1" src="me.jpg" alt="Yasin Abdullah" width="112" height="112">
+        <img class="fx d1" src="me.jpg" alt="{{name}}" width="112" height="112">
         <div class="who">
-          <h1 class="fx d1">Yasin Abdullah</h1>
-          <p class="fx d2 role">Software Engineer | 🔵 Defensive Security</p>
-          <p class="fx d2 tag">Security &amp; AI Enthusiast</p>
+          <h1 class="fx d1">{{name}}</h1>
+          <p class="fx d2 role">{{role}}</p>
+          <p class="fx d2 tag">{{tag}}</p>
           <span class="fx d3 online">Online</span>
         </div>
         <div class="fx d3 links">
@@ -46,26 +60,21 @@
             <button class="link-btn" id="showEmail" type="button">Show email</button>
           </span>
           <div class="ts" id="tsEmail"></div>
-          <a href="https://www.linkedin.com/in/yasin-abdullah/" rel="me">LinkedIn <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/yasabh" rel="me">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="{{linkedin}}" rel="me">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="{{github}}" rel="me">GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
-      <!-- EDIT: bio -->
-      <section class="cell about" id="about" aria-labelledby="hello">
-        <h2 class="fx d2 eyebrow" id="hello">Hello, world!</h2>
-        <p class="fx d3">I like puzzles, the slow kind. When something feels off, I follow the trail, read the logs (the "why" part), find the cause, and work out a fix.</p>
-        <p class="fx d4">That carried me over into how I build things. I think about how something could fail or be abused, and what it would take to avoid that. Today I own the security of an entire network. I keep the wrong people out, spot what gets through, and make sure we can recover when something breaks.</p>
-        <p class="fx d5">Some of my favourite moments were the weird ones, and they taught me not to trust things just because they look “normal”. Once, I found a security setting that showed as on, but had actually been off the whole time. It was like a door that looked locked but had been open all along. That's worse than having no lock at all, because everyone feels safe and nobody thinks to check.</p>
-        <p class="fx d6">Problems like that tend to come back. That's why I write everything down, on this blog and in my own notes, because a lesson you can't find again is one you'll pay for twice. As I go deeper into cybersecurity, I want to work where careful engineering and curiosity about how things break can stop real damage before it happens. If this sounds like your kind of work, or you see things the same way, I'd be glad to connect👋</p>
+      <!-- Bio: generated from content.md by build.js -->
+      <section class="cell about" id="about" aria-labelledby="about-h">
+{{bio}}
       </section>
     </div>
 
-    <!-- EDIT: latest blog post (title + link) -->
-    <a class="row blogline fx d7" href="https://blog.abdyas.dev/">
+    <a class="row blogline fx d7" href="{{blog_url}}">
       <span>
         <span class="eyebrow">Blog</span>
-        <span class="post">Reverse shells that beat Windows Defender</span>
+        <span class="post">{{blog_title}}</span>
       </span>
       <span aria-hidden="true">→</span>
     </a>

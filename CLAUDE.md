@@ -16,6 +16,7 @@ blog.abdyas.dev. Each part has its own README; they win on domain facts, this fi
 
 ```bash
 cd _home && npm install             # pinned wrangler
+cd _home && npm run build           # content.md + template.html -> public/index.html
 cd _home && npm run dev             # local, needs _home/.dev.vars (see _home/README.md)
 cd _home && npm run deploy          # deploy the home page (UNVERIFIED: not run yet)
 cd blog && npm run develop          # blog locally (UNVERIFIED)
@@ -26,6 +27,8 @@ cd blog && npm run build            # blog production build (UNVERIFIED)
 
 - Page copy (bio, headings, labels) is the owner's own words: never rewrite it; add new
   text only when asked, and say which.
+- Home page text lives in `_home/content.md`; layout in `_home/template.html`.
+  `_home/public/index.html` is generated and git-ignored: never edit it.
 - `_home/public/lib/` is copied from skillbook `code-standard`: never edit it here.
 - Secrets (`CONTACT_EMAIL`, `TURNSTILE_SECRET`) live in Cloudflare (`wrangler secret put`)
   and in git-ignored `_home/.dev.vars`; never in a committed file.

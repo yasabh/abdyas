@@ -3,6 +3,8 @@
   "name": "abdyas-home",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // public/index.html is generated from content.md before every dev run and deploy.
+  "build": { "command": "node build.js", "watch_dir": ["content.md", "template.html"] },
   "assets": {
     "directory": "./public",
     // Only the API runs the worker; static files are free and headers come from public/_headers.

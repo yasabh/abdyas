@@ -5,3 +5,6 @@ blog_bak/
 .dev.vars
 .wrangler/
 node_modules/
+
+# Generated from _home/content.md by _home/build.js
+_home/public/index.html
