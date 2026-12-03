@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yasin Abdullah · Software Engineer, Defensive Security</title>
+<meta name="description" content="Software Engineer | Defensive Security. Security & AI Enthusiast.">
+<!-- EDIT: Turnstile site key (public; the secret lives in Cloudflare, never here). -->
+<meta name="turnstile-sitekey" content="REPLACE_WITH_TURNSTILE_SITE_KEY">
+<!-- Applies the saved theme before first paint, so the page never flashes the wrong one. -->
+<script src="theme.js"></script>
+<link rel="stylesheet" href="lib/ui.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="logo" href="/">abdyas</a>
+    <div class="top-right">
+      <nav aria-label="Sections">
+        <a class="nav" href="#about">About</a>
+        <a class="nav" href="https://blog.abdyas.dev/">Blog</a>
+        <a class="nav" href="#contact">Contact</a>
+      </nav>
+      <button class="mode" id="theme" type="button" aria-label="Switch theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div class="row split">
+      <!-- EDIT: profile -->
+      <section class="cell profile" aria-label="Profile">
+        <img class="fx d1" src="me.jpg" alt="Yasin Abdullah" width="112" height="112">
+        <div class="who">
+          <h1 class="fx d1">Yasin Abdullah</h1>
+          <p class="fx d2 role">Software Engineer | 🔵 Defensive Security</p>
+          <p class="fx d2 tag">Security &amp; AI Enthusiast</p>
+          <span class="fx d3 online">Online</span>
+        </div>
+        <div class="fx d3 links">
+          <!-- The address is not in this page: a Turnstile check unlocks it (/api/email). -->
+          <span class="email-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <button class="link-btn" id="showEmail" type="button">Show email</button>
+          </span>
+          <div class="ts" id="tsEmail"></div>
+          <a href="https://www.linkedin.com/in/yasin-abdullah/" rel="me">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/yasabh" rel="me">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <!-- EDIT: bio -->
+      <section class="cell about" id="about" aria-labelledby="hello">
+        <h2 class="fx d2 eyebrow" id="hello">Hello, world!</h2>
+        <p class="fx d3">I like puzzles, the slow kind. When something feels off, I follow the trail, read the logs (the "why" part), find the cause, and work out a fix.</p>
+        <p class="fx d4">That carried me over into how I build things. I think about how something could fail or be abused, and what it would take to avoid that. Today I own the security of an entire network. I keep the wrong people out, spot what gets through, and make sure we can recover when something breaks.</p>
+        <p class="fx d5">Some of my favourite moments were the weird ones, and they taught me not to trust things just because they look “normal”. Once, I found a security setting that showed as on, but had actually been off the whole time. It was like a door that looked locked but had been open all along. That's worse than having no lock at all, because everyone feels safe and nobody thinks to check.</p>
+        <p class="fx d6">Problems like that tend to come back. That's why I write everything down, on this blog and in my own notes, because a lesson you can't find again is one you'll pay for twice. As I go deeper into cybersecurity, I want to work where careful engineering and curiosity about how things break can stop real damage before it happens. If this sounds like your kind of work, or you see things the same way, I'd be glad to connect👋</p>
+      </section>
+    </div>
+
+    <!-- EDIT: latest blog post (title + link) -->
+    <a class="row blogline fx d7" href="https://blog.abdyas.dev/">
+      <span>
+        <span class="eyebrow">Blog</span>
+        <span class="post">Reverse shells that beat Windows Defender</span>
+      </span>
+      <span aria-hidden="true">→</span>
+    </a>
+
+    <section class="row ink" id="contact" aria-labelledby="talk">
+      <div class="talk-head">
+        <h2 id="talk">Let's talk</h2>
+        <p>Time for me: <b id="clock">--:--</b></p>
+      </div>
+      <form id="msg" novalidate>
+        <h3 class="eyebrow">Reach me out:</h3>
+        <div class="pair">
+          <label><span class="sr">Your name</span>
+            <input name="name" placeholder="Your name" required maxlength="100" autocomplete="name"></label>
+          <label><span class="sr">Your Email address</span>
+            <input name="email" type="email" placeholder="Your Email address" required maxlength="200" autocomplete="email"></label>
+        </div>
+        <label><span class="sr">Message</span>
+          <textarea name="message" placeholder="Message" required maxlength="4000"></textarea></label>
+        <div class="ts" id="tsForm"></div>
+        <button class="send" id="send" type="submit">Send Message</button>
+        <p class="banner" id="banner" role="status" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>No tracking cookies · <a href="/privacy">Privacy</a> · <a href="https://blog.abdyas.dev/rss.xml">RSS</a></span>
+    <span>© <span id="year">2026</span> Abdyas</span>
+  </footer>
+</div>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
