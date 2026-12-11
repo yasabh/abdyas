@@ -1,0 +1,262 @@
+// A single post. The post body arrives as `children`: static HTML rendered by Astro from MDX.
+import * as React from "react"
+
+import Layout from "../components/Layout"
+import PostItem from "../components/PostItem"
+import ProgressAppBar from "../components/ProgressAppBar"
+import { ClampTypography, panelHeading } from "../components/PinnedPosts"
+
+import Avatar from "@mui/material/Avatar"
+import Box from "@mui/material/Box"
+import Chip from "@mui/material/Chip"
+import Container from "@mui/material/Container"
+import Divider from "@mui/material/Divider"
+import IconButton from "@mui/material/IconButton"
+import Stack from "@mui/material/Stack"
+import Tooltip from "@mui/material/Tooltip"
+import Typography from "@mui/material/Typography"
+
+import LinkIcon from "@mui/icons-material/Link"
+
+const LYKET_KEY = import.meta.env.PUBLIC_LYKET_API_KEY
+
+function PostTags({ tags }) {
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <Typography variant="h3" sx={panelHeading}>
+        Topics
+      </Typography>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+        {tags.map(tag => (
+          <Chip key={tag.name} component="a" href={tag.path} label={tag.name} clickable />
+        ))}
+      </Box>
+    </Box>
+  )
+}
+
+function MoreStories({ previous, next }) {
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <Typography variant="h3" sx={panelHeading}>
+        More stories
+      </Typography>
+      <Stack spacing={3}>
+        {[next, previous].map(item => {
+          if (!item) return null
+          return (
+            <Box
+              key={item.slug}
+              component="a"
+              href={item.slug}
+              sx={{
+                textDecoration: "none",
+                color: "unset",
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: "1rem",
+                justifyContent: "space-between",
+              }}
+            >
+              <Box>
+                <Typography variant="body2" sx={{ color: "text.secondary" }} gutterBottom>
+                  {`${item.dateShort} • ${item.timeToRead}`} min read
+                </Typography>
+                <Typography
+                  variant="body1"
+                  style={ClampTypography}
+                  sx={{
+                    color: "text.primary",
+                    fontWeight: "700",
+                    lineHeight: "20px",
+                    letterSpacing: "0",
+                    transition: "color 0.2s ease-in-out",
+                    "&:hover": { color: "primary.main" },
+                  }}
+                >
+                  {" "}
+                  {item.title}
+                </Typography>
+              </Box>
+              <Box sx={{ width: "100%", maxWidth: "55px" }}>
+                <img
+                  src={item.thumb}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="thumb"
+                  style={{ borderRadius: "4px", aspectRatio: 1, objectFit: "cover" }}
+                />
+              </Box>
+            </Box>
+          )
+        })}
+      </Stack>
+    </Box>
+  )
+}
+
+// Lyket talks to its API from the browser only, so load it after hydration.
+function Claps({ id }) {
+  const [lyket, setLyket] = React.useState(null)
+  React.useEffect(() => {
+    if (LYKET_KEY) import("@lyket/react").then(setLyket)
+  }, [])
+  if (!lyket) return null
+  const { Provider, ClapButton } = lyket
+  return (
+    <Provider apiKey={LYKET_KEY} theme={{ colors: { primary: "inherit", text: "inherit", highlight: "#6200EE20" } }}>
+      <ClapButton id={id} hideCounterIfLessThan={1} />
+    </Provider>
+  )
+}
+
+export default function PostPage({ site, post, tags, previous, next, children }) {
+  const [copied, setCopied] = React.useState(false)
+  const [percent, setPercent] = React.useState(0)
+
+  const copyLink = () => {
+    setCopied(true)
+    navigator.clipboard.writeText(window.location.href)
+    setTimeout(() => setCopied(false), 700)
+  }
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      const el = document.documentElement
+      const top = el.scrollTop || document.body.scrollTop
+      const height = el.scrollHeight || document.body.scrollHeight
+      setPercent((top / (height - el.clientHeight)) * 100)
+    }
+    window.addEventListener("scroll", onScroll)
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  return (
+    <Layout
+      title={""}
+      site={site}
+      extraDrawerContent={
+        <>
+          <PostTags tags={tags} />
+          <MoreStories previous={previous} next={next} />
+        </>
+      }
+      extraFooterContent={
+        <Box sx={{ display: "flex", flexDirection: "column", gap: "1.5rem", pt: "4rem" }}>
+          {next && <Divider />}
+          {next && <PostItem data={next} />}
+          {previous && <Divider />}
+          {previous && <PostItem data={previous} />}
+        </Box>
+      }
+    >
+      <ProgressAppBar text={post.title} percent={percent} />
+      <article itemScope itemType="http://schema.org/Article" data-pagefind-body>
+        <Container maxWidth="string" disableGutters sx={{ maxWidth: "692px", "@media (max-width: 600px)": { px: "1.5rem" } }}>
+          <header>
+            <Box
+              sx={{ display: "flex", alignItems: "center", gap: ".5rem", flexWrap: "wrap", justifyContent: "space-between" }}
+              data-pagefind-ignore
+            >
+              <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+                <Avatar
+                  alt={post.author}
+                  sx={{
+                    width: 48,
+                    height: 48,
+                    backgroundColor: "divider",
+                    "@media (max-width: 900px)": { width: 40, height: 40 },
+                  }}
+                >
+                  AY
+                </Avatar>
+                <Stack>
+                  <Typography variant="body1">{post.author}</Typography>
+                  <Typography color="text.secondary" variant="body2">
+                    {post.dateLong}
+                    <Box component="span" sx={{ display: "inline", "@media (max-width: 600px)": { display: "none" } }}>
+                      &nbsp;&bull;&nbsp;{post.timeToRead + " min read"}
+                    </Box>
+                  </Typography>
+                </Stack>
+              </Box>
+              <Stack direction="row" spacing={0.5} alignItems="center">
+                <Tooltip
+                  PopperProps={{ disablePortal: true }}
+                  open={copied}
+                  disableFocusListener
+                  disableHoverListener
+                  disableTouchListener
+                  arrow
+                  title="Copied link"
+                >
+                  <IconButton onClick={copyLink}>
+                    <LinkIcon sx={{ transform: "rotate(-45deg)" }} />
+                  </IconButton>
+                </Tooltip>
+                <Box
+                  sx={{
+                    fontSize: "15px",
+                    color: "text.secondary",
+                    "* > svg": { color: "action.active", fill: "currentColor" },
+                    "* > button": {
+                      width: "40px !important",
+                      height: "40px !important",
+                      backgroundColor: "none",
+                      transition: "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms",
+                      "&:hover": { backgroundColor: "action.hover", opacity: "initial" },
+                      "&:focus": {
+                        backgroundColor: "action.selected",
+                        transition: "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms",
+                      },
+                    },
+                  }}
+                >
+                  <Claps id={post.lyketId} />
+                </Box>
+              </Stack>
+            </Box>
+            <Box py={4}>
+              <Box>
+                <Typography
+                  variant="h1"
+                  gutterBottom
+                  sx={{
+                    fontWeight: "900",
+                    letterSpacing: "-0.016em",
+                    lineHeight: "40px",
+                    fontSize: "32px !important",
+                    "@media (max-width: 900px)": { lineHeight: "36px" },
+                    "@media (max-width: 600px)": { fontSize: "32px !important" },
+                  }}
+                >
+                  {post.title}
+                </Typography>
+                <Typography
+                  variant="h2"
+                  gutterBottom
+                  sx={{
+                    fontSize: "22px !important",
+                    letterSpacing: "0",
+                    lineHeight: "28px",
+                    fontWeight: "400",
+                    color: "text.disabled",
+                    "@media (max-width: 600px)": { fontSize: "22px !important" },
+                  }}
+                >
+                  {post.description}
+                </Typography>
+              </Box>
+            </Box>
+            <Box sx={{ maxHeight: "40rem", pb: "4rem", "& > img": { maxHeight: "40rem", objectFit: "cover" } }}>
+              <img src={post.image} width={post.imageWidth} height={post.imageHeight} alt="" className="cover" />
+            </Box>
+          </header>
+          <div className="post-body">{children}</div>
+        </Container>
+      </article>
+    </Layout>
+  )
+}

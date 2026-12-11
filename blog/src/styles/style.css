@@ -1,0 +1,21 @@
+/* Global element styles. Roboto is self-hosted (@fontsource) instead of Google Fonts. */
+*,
+:after,
+:before {
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  li {
+    font-size: 18px !important;
+    line-height: 30px !important;
+  }
+}
+
+pre {
+  font-size: 13px;
+}
+
+img {
+  width: 100%;
+}

@@ -1,0 +1,48 @@
+---
+import { getImage } from "astro:assets"
+import { render } from "astro:content"
+import Base from "../../layouts/Base.astro"
+import PostPage from "../../views/PostPage.jsx"
+import { SITE, card, getPosts, getSiteData, tagPath } from "../../lib/posts.js"
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  // Same neighbours as Gatsby: posts sorted newest first, "previous" is the older one.
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, previous: posts[i + 1] ?? null, next: posts[i - 1] ?? null },
+  }))
+}
+
+const { post, previous, next } = Astro.props
+const { Content } = await render(post.entry)
+const cover = await getImage({ src: post.entry.data.featuredImage, width: 1384 })
+const site = await getSiteData()
+// Gatsby's previous/next query fetched no category and the image at its own ratio.
+const neighbour = p => ({ ...card(p), category: null, thumb: card(p).thumbNatural })
+const date = post.date.toLocaleDateString("en-US", { timeZone: "UTC" }) // 11/20/2026, as the old search showed
+---
+<Base title={post.title} description={post.description || post.excerpt} image={cover.src}>
+  <PostPage
+    client:load
+    site={site}
+    post={{
+      title: post.title,
+      description: post.description,
+      author: "", // Gatsby read frontmatter.author, which no post sets
+      dateLong: post.dateLong,
+      timeToRead: post.timeToRead,
+      lyketId: post.lyketId,
+      image: cover.src,
+      imageWidth: post.entry.data.featuredImage.width, // original ratio, as GatsbyImage used
+      imageHeight: post.entry.data.featuredImage.height,
+    }}
+    tags={post.tags.map(name => ({ name, path: tagPath(name) }))}
+    previous={previous && neighbour(previous)}
+    next={next && neighbour(next)}
+  >
+    <span data-pagefind-meta={`title:${post.title}`} hidden></span>
+    <span data-pagefind-meta={`date:${date}`} hidden></span>
+    <Content />
+  </PostPage>
+</Base>

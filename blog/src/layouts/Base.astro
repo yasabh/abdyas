@@ -1,0 +1,53 @@
+---
+// <head> for every page; the visible page is one React island (client:load).
+import "@fontsource/roboto/latin-300.css"
+import "@fontsource/roboto/latin-400.css"
+import "@fontsource/roboto/latin-500.css"
+import "@fontsource/roboto/latin-700.css"
+import "@fontsource/roboto/latin-900.css"
+import "../styles/normalize.css"
+import "../styles/style.css"
+import "../styles/prism/one-dark.css"
+import "prismjs/plugins/line-numbers/prism-line-numbers.css"
+import "../styles/post-body.css"
+import { SITE } from "../lib/posts.js"
+
+const { title, description = SITE.description, image } = Astro.props
+const fullTitle = `${SITE.title} | ${title}`
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, SITE.url).href} />}
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#fff" />
+    <link rel="icon" href="/favicons/favicon-32x32.png" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicons/android-chrome-192x192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/favicons/android-chrome-512x512.png" />
+    <link rel="alternate" type="application/rss+xml" title="Abdyas' Blog RSS Feed" href="/rss.xml" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Pick the theme before first paint so the static post text is not flashed in the wrong colours.
+      try {
+        var s = localStorage.getItem("dark-mode")
+        var dark = s !== null ? JSON.parse(s) === true : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.add(dark ? "pre-dark" : "pre-light")
+      } catch (e) {}
+    </script>
+    <!-- Cloudflare Web Analytics: cookieless, no personal data -->
+    <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "03e0972d821540b491e503ceb53b90ce"}'></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

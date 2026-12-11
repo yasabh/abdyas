@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Template for public/index.html. Edit text in content.md; run `npm run build`. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta name="author" content="{{name}}">
+<meta name="color-scheme" content="light dark">
+<!-- Link previews (LinkedIn, WhatsApp, X, Slack) -->
+<meta property="og:type" content="profile">
+<meta property="og:url" content="{{url}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{url}}me.jpg">
+<meta property="og:image:alt" content="{{name}}">
+<meta name="twitter:card" content="summary">
+<!-- Search engines: who this page is about (data, not code; CSP doesn't run it) -->
+<script type="application/ld+json">{{person_json}}</script>
+<!-- EDIT: Turnstile site key (public; the secret lives in Cloudflare, never here). -->
+<meta name="turnstile-sitekey" content="0x4AAAAAAGjOcdg413agu-nW">
+<!-- Applies the saved theme before first paint, so the page never flashes the wrong one. -->
+<script src="theme.js"></script>
+<link rel="stylesheet" href="lib/ui.css">
+<link rel="stylesheet" href="app.css">
+<!-- Cloudflare Web Analytics (cookieless; the token is public) -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "03e0972d821540b491e503ceb53b90ce"}'></script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="logo" href="/">abdyas.dev</a>
+    <div class="top-right">
+      <nav aria-label="Sections">
+        <a class="nav" href="#about">About</a>
+        <a class="nav" href="https://blog.abdyas.dev/">Blog</a>
+        <a class="nav" href="#contact">Contact</a>
+      </nav>
+      <button class="mode" id="theme" type="button" aria-label="Switch theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div class="row split">
+      <!-- Profile: name, role and tag come from content.md -->
+      <section class="cell profile" aria-label="Profile">
+        <div class="fx d1 avatar">
+          <img src="me.jpg" alt="{{name}}" width="168" height="168">
+          <span class="online" title="Online"><span class="sr">Online</span></span>
+        </div>
+        <div class="who">
+          <h1 class="fx d1">{{name}}</h1>
+          <p class="fx d2 role">{{role}}</p>
+          <p class="fx d2 tag">{{tag}}</p>
+        </div>
+        <div class="fx d3 links">
+          <!-- The address is not in this page: a Turnstile check unlocks it (/api/email). -->
+          <span class="email-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <button class="link-btn" id="showEmail" type="button">Show email</button>
+          </span>
+          <div class="ts" id="tsEmail"></div>
+          <a href="{{github}}" rel="me noopener" target="_blank">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <!-- Bio: generated from content.md by build.js -->
+      <section class="cell about" id="about" aria-labelledby="about-h">
+{{bio}}
+      </section>
+    </div>
+
+    <a class="row blogline fx d7" href="{{blog_url}}">
+      <span>
+        <span class="eyebrow">Blog</span>
+        <span class="post">{{blog_title}}</span>
+      </span>
+      <span aria-hidden="true">→</span>
+    </a>
+
+    <section class="row ink" id="contact" aria-labelledby="talk">
+      <div class="talk-head">
+        <h2 id="talk">Let's talk</h2>
+        <p>Time for me: <b id="clock">--:--</b></p>
+      </div>
+      <form id="msg" novalidate>
+        <h3 class="eyebrow">Reach me out:</h3>
+        <div class="pair">
+          <label><span class="sr">Your name</span>
+            <input name="name" placeholder="Your name" required maxlength="100" autocomplete="name"></label>
+          <label><span class="sr">Your Email address</span>
+            <input name="email" type="email" placeholder="Your Email address" required maxlength="200" autocomplete="email"></label>
+        </div>
+        <label><span class="sr">Message</span>
+          <textarea name="message" placeholder="Message" required maxlength="4000"></textarea></label>
+        <div class="ts" id="tsForm"></div>
+        <button class="send" id="send" type="submit">Send Message</button>
+      </form>
+      <!-- Replaces the form once a message is sent; a reload brings the form back. -->
+      <div class="done" id="done" role="status" hidden>
+        <span class="done-mark"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <p>Sent. Thank you!</p>
+      </div>
+      <p class="banner" id="banner" role="status" hidden></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>No tracking cookies · <a href="/privacy" id="privacyLink">Privacy</a></span>
+    <span>© <span id="year">2026</span> Abdyas</span>
+  </footer>
+
+  <dialog id="privacy" aria-labelledby="privacy-h">
+    <div class="privacy-box">
+      <div class="privacy-head">
+        <h2 class="eyebrow" id="privacy-h">Privacy</h2>
+        <form method="dialog"><button class="mode" aria-label="Close">✕</button></form>
+      </div>
+{{privacy}}
+    </div>
+  </dialog>
+</div>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

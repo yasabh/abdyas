@@ -1,0 +1,15 @@
+.DS_Store
+
+# Cloudflare local secrets and build output
+.dev.vars
+.wrangler/
+node_modules/
+
+# Generated from _home/content.md by _home/build.js
+_home/public/index.html
+
+# Your own content (abdyas: clone of the private abdyas-content repo); see content-dir.mjs
+content/
+# Copied from the content folder at build time
+_home/public/me.jpg
+blog/public/avatar.png
