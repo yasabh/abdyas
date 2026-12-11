@@ -50,7 +50,7 @@ Prerequisites: Node.js 24.23.0 (`.nvmrc`), npm.
   after the next home deploy. The build stops if the feed can't be read.
 - `public/index.html` is generated (git-ignored): change the layout in
   [template.html](template.html), never the generated file. Privacy text (page and popup):
-  [public/privacy.html](public/privacy.html). Styles: [public/app.css](public/app.css).
+  `privacy.md` in the content folder; page layout in [privacy.template.html](privacy.template.html). Styles: [public/app.css](public/app.css).
 - `public/lib/` is copied from skillbook `code-standard`: never edit it here.
 - Run locally: see [Quick start](#quick-start). `.dev.vars` is git-ignored.
 - Without `--local-upstream`, `wrangler dev` uses the `routes` host as the request URL and

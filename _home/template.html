@@ -22,6 +22,9 @@
 <!-- EDIT: Turnstile site key (public; the secret lives in Cloudflare, never here). -->
 <meta name="turnstile-sitekey" content="0x4AAAAAAGjOcdg413agu-nW">
 <!-- Applies the saved theme before first paint, so the page never flashes the wrong one. -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="lib/ui.css">
 <link rel="stylesheet" href="app.css">
@@ -31,7 +34,7 @@
 <body>
 <div class="page">
   <header class="top">
-    <a class="logo" href="/">abdyas.dev</a>
+    <a class="logo" href="/" aria-label="abdyas home">{{wordmark}}</a>
     <div class="top-right">
       <nav aria-label="Sections">
         <a class="nav" href="#about">About</a>
@@ -48,24 +51,27 @@
     <div class="row split">
       <!-- Profile: name, role and tag come from content.md -->
       <section class="cell profile" aria-label="Profile">
-        <div class="fx d1 avatar">
-          <img src="me.jpg" alt="{{name}}" width="168" height="168">
-          <span class="online" title="Online"><span class="sr">Online</span></span>
-        </div>
+        <img class="fx d1 avatar" src="logo.svg" alt="" width="72" height="72">
         <div class="who">
-          <h1 class="fx d1">{{name}}</h1>
+          <h1 class="fx d1"><span class="sr-only">{{name}}</span>{{name_svg}}</h1>
           <p class="fx d2 role">{{role}}</p>
-          <p class="fx d2 tag">{{tag}}</p>
         </div>
+        <!-- Topics: the tag field split at "&" and commas -->
+        <ul class="fx d2 tags">{{tags}}</ul>
         <div class="fx d3 links">
           <!-- The address is not in this page: a Turnstile check unlocks it (/api/email). -->
           <span class="email-row">
-            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
             <button class="link-btn" id="showEmail" type="button">Show email</button>
           </span>
           <div class="ts" id="tsEmail"></div>
-          <a href="{{github}}" rel="me noopener" target="_blank">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="{{github}}" rel="me noopener" target="_blank">GitHub</a>
         </div>
+        <!-- Latest post from the blog's RSS feed (build.js); a long title slides to show its end. -->
+        <a class="fx d4 blogline" href="{{blog_url}}" title="{{blog_title}}">
+          <span class="eyebrow">Latest on the blog</span>
+          <span class="post"><span class="track">{{blog_title}}</span></span>
+          <span class="meta"><em>Read</em><span aria-hidden="true">·</span><time datetime="{{blog_datetime}}">{{blog_date}}</time></span>
+        </a>
       </section>
 
       <!-- Bio: generated from content.md by build.js -->
@@ -74,18 +80,9 @@
       </section>
     </div>
 
-    <a class="row blogline fx d7" href="{{blog_url}}">
-      <span>
-        <span class="eyebrow">Blog</span>
-        <span class="post">{{blog_title}}</span>
-      </span>
-      <span aria-hidden="true">→</span>
-    </a>
-
     <section class="row ink" id="contact" aria-labelledby="talk">
       <div class="talk-head">
         <h2 id="talk">Let's talk</h2>
-        <p>Time for me: <b id="clock">--:--</b></p>
       </div>
       <form id="msg" novalidate>
         <h3 class="eyebrow">Reach me out:</h3>
@@ -116,11 +113,12 @@
 
   <dialog id="privacy" aria-labelledby="privacy-h">
     <div class="privacy-box">
-      <div class="privacy-head">
-        <h2 class="eyebrow" id="privacy-h">Privacy</h2>
-        <form method="dialog"><button class="mode" aria-label="Close">✕</button></form>
-      </div>
+      <h2 id="privacy-h">Privacy Policy</h2>
 {{privacy}}
+      <form class="privacy-actions" method="dialog">
+        <button class="action pri">Got it</button>
+        <a class="action" href="/privacy">Read full policy</a>
+      </form>
     </div>
   </dialog>
 </div>

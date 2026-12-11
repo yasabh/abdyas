@@ -1,14 +1,9 @@
-// Home page: theme toggle, local clock, email reveal and contact form.
+// Home page: email reveal and contact form.
 // Both server calls need a Cloudflare Turnstile token, so bots that only read HTML get nothing.
 import { $, api, createStore, showError, withBusy } from "./lib/ui.js";
 
 // --- constants ---
 const SITE_KEY = document.querySelector('meta[name="turnstile-sitekey"]').content;
-const TIME = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/Budapest",
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 // --- state ---
 // email: "" until a human asked for it; copied: briefly true after a copy.
@@ -53,20 +48,7 @@ function render(state) {
   $("done").hidden = !state.sent;
 }
 
-function tick() {
-  $("clock").textContent = TIME.format(new Date());
-}
-
 // --- handlers ---
-function onTheme() {
-  const root = document.documentElement;
-  const dark = root.dataset.theme
-    ? root.dataset.theme === "dark"
-    : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  localStorage.setItem("theme", root.dataset.theme);
-}
-
 /** Privacy opens as a popup; the link still works as a page (new tab, no script). */
 function onPrivacy(e) {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -121,7 +103,6 @@ async function onSubmit(e) {
 }
 
 function bindHandlers() {
-  $("theme").addEventListener("click", onTheme);
   $("showEmail").addEventListener("click", onEmail);
   $("msg").addEventListener("submit", onSubmit);
   $("privacyLink").addEventListener("click", onPrivacy);
@@ -133,8 +114,6 @@ function bindHandlers() {
 function start() {
   store.subscribe(render);
   bindHandlers();
-  tick();
-  setInterval(tick, 15000);
   $("year").textContent = new Date().getFullYear();
   store.notify();
 }

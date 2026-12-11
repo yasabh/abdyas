@@ -1,3 +1,7 @@
+/* The logo's font (DejaVu Sans Mono, free licence), Latin subset, for the profile text. */
+@font-face { font-family: "abdyas-mono"; src: url("fonts/dejavu-sans-mono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "abdyas-mono"; src: url("fonts/dejavu-sans-mono-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 /* Home page styles. Tokens come from lib/ui.css (copied from skillbook, never edited here);
    this file adds the --ink-* band tokens and the page layout. */
 
@@ -41,7 +45,11 @@ p { margin: 0; }
 }
 .top-right { display: flex; align-items: center; gap: 24px; }
 .top nav { display: flex; gap: 22px; flex: none; }
-.logo { font-weight: 700; font-size: 16px; }
+/* The wordmark is SVG paths (build-free, same on every device); letters follow the text colour. */
+.logo { display: inline-flex; color: var(--text); }
+.logo svg { display: block; height: 20px; width: auto; }
+/* Text for screen readers and search engines; the visible name is the SVG next to it. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .frame { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
 .row { position: relative; border-top: 1px solid var(--line); }
@@ -103,42 +111,36 @@ p { margin: 0; }
 
 .profile {
   flex: 0 1 340px;
+  min-width: 0;
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
   text-align: center;
 }
-.avatar { position: relative; }
-.avatar img { width: 168px; height: 168px; object-fit: cover; border-radius: 50%; display: block; }
-/* The ring in the page color separates the dot from the photo. */
-.online {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  width: 16px;
-  height: 16px;
-  border: 3px solid var(--bg);
-  border-radius: 50%;
-  background: var(--accent);
-}
-.who { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.who h1 { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
-.role { font-size: 15px; line-height: 1.7; }
-.tag { font-size: 14px; color: var(--muted); }
+/* The logo instead of a photo: the page shows no face (privacy). */
+.avatar { width: 72px; height: 72px; display: block; }
+.who { display: flex; flex-direction: column; gap: 4px; }
+.role, .tags { font-family: "abdyas-mono", ui-monospace, monospace; }
+.who h1 { display: flex; justify-content: center; color: var(--text); }
+.who h1 svg { display: block; height: 20px; width: auto; }
+.role { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tags li { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 
+/* Equal halves by default; a revealed address is wider and pushes GitHub to its own line. */
 .links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-self: stretch;
-  margin-top: 20px;
+  margin-top: 14px;
   font-size: 14px;
 }
+.links > * { flex: 1 1 120px; }
 .email-row, .links a {
-  height: 44px;
+  height: 36px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -148,10 +150,10 @@ p { margin: 0; }
   border-radius: 999px;
 }
 .email-row:hover, .links a:hover { border-color: var(--accent); }
-.email-row { grid-column: 1 / -1; position: relative; }
-/* The icon stays outside the button (withBusy replaces its content) and lets clicks through. */
-.email-row svg { position: absolute; left: 18px; pointer-events: none; }
-.links .ts { grid-column: 1 / -1; }
+.email-row { background: var(--accent); border-color: var(--accent); }
+.email-row .link-btn, .email-row .link-btn:hover, .email-row .link-btn[data-state="copied"] { color: var(--accent-text); font-weight: 600; }
+.email-row:hover { filter: brightness(1.1); }
+.links .ts { flex-basis: 100%; }
 .links a span { color: var(--muted); }
 .link-btn {
   width: 100%;
@@ -181,20 +183,41 @@ p { margin: 0; }
 }
 
 .blogline {
+  align-self: stretch;
+  min-width: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 36px;
-  color: var(--muted);
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: left;
 }
-.blogline .eyebrow { font-size: 12px; color: var(--muted); }
-.blogline .post { display: block; font-size: 16px; font-weight: 600; color: var(--text); }
+.blogline .eyebrow { margin: 0; font-size: 12px; color: var(--muted); }
+.blogline .post {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  container-type: inline-size;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
 .blogline:hover .post { color: var(--accent); }
+.blogline .meta { display: flex; gap: 6px; font-size: 13px; color: var(--muted); }
+/* One line: slides left until the end shows, pauses, slides back. A title that fits
+   stays still (min with 0). Hover pauses it; reduced motion cuts it with an ellipsis. */
+.blogline .track { display: inline-block; animation: swing 4s ease-in-out infinite alternate; }
+.blogline:hover .track, .blogline:focus-visible .track { animation-play-state: paused; }
+@keyframes swing {
+  0%, 20% { transform: none; }
+  80%, 100% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+}
 
 /* Contact band: dark in both themes, so it reads as the second "page". */
 .ink {
-  margin-top: 160px;
+  margin-top: 0;
   padding: 64px 36px 72px;
   background: var(--ink);
   color: var(--ink-text);
@@ -205,8 +228,6 @@ p { margin: 0; }
 }
 .talk-head { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .talk-head h2 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
-.talk-head p { color: var(--ink-muted); }
-.talk-head b { margin-left: 4px; color: var(--ink-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 #msg { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
 #msg .eyebrow { font-size: 12px; color: var(--ink-muted); }
@@ -244,9 +265,41 @@ p { margin: 0; }
 .done-mark { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: var(--ink-text); color: var(--ink); }
 
 /* Privacy popup: padding sits on the inner box, so a click on the dialog itself is the backdrop. */
-#privacy { padding: 0; }
-.privacy-box { display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 24px; color: var(--muted); }
-.privacy-head { display: flex; justify-content: space-between; align-items: center; }
+#privacy {
+  width: min(100% - 32px, 420px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .3);
+}
+#privacy::backdrop { background: rgba(0, 0, 0, .4); backdrop-filter: blur(2px); }
+.privacy-box { display: flex; flex-direction: column; gap: 10px; padding: 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.privacy-box h2 { margin: 0 0 2px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+.privacy-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.action {
+  font: 600 12px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: .04em;
+  border: 1.5px solid var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.action:hover, .action:focus-visible { background: var(--text); color: var(--bg); }
+.action.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+/* The dialog focuses "Got it" on open: keep it blue then, the focus ring marks it. */
+.action.pri:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.action.pri:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* Privacy page: title on the left, policy on the right, like the home page. */
+.pv-side { flex: 0 1 340px; min-width: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.pv-side h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.pv-side .upd { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); }
+.back:hover { color: var(--accent); }
+.row.end { height: 0; margin-top: 0; }
 .ts:empty { display: none; }
 
 /* --- motion: text falls in from above, top to bottom, once on load.
@@ -256,6 +309,10 @@ p { margin: 0; }
 .d1 { animation-delay: .05s; } .d2 { animation-delay: .15s; } .d3 { animation-delay: .25s; }
 .d4 { animation-delay: .35s; } .d5 { animation-delay: .45s; } .d6 { animation-delay: .55s; }
 .d7 { animation-delay: .65s; }
+@media (prefers-reduced-motion: reduce) {
+  .blogline .track { animation: none; }
+  .blogline .post { text-overflow: ellipsis; }
+}
 @media (prefers-reduced-motion: reduce) { .fx { animation: none; } html { scroll-behavior: auto; } }
 
 /* --- media --- */
@@ -265,11 +322,8 @@ p { margin: 0; }
   .top nav { gap: 12px; }
   .cell { padding: 28px 20px; }
   .profile { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--line); }
-  .avatar img { width: 128px; height: 128px; }
-  .online { right: 8px; bottom: 6px; }
-  .who h1 { font-size: 30px; }
+  .pv-side { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--line); }
   .about { font-size: 15px; }
-  .blogline { padding: 18px 20px; }
   .ink { margin-top: 0; padding: 40px 20px 44px; }
   .talk-head h2 { font-size: 26px; }
 }
