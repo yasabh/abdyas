@@ -25,7 +25,7 @@ export default function IndexPage({ site, posts }) {
         <div role="tabpanel" id="simple-tabpanel-0" aria-labelledby="simple-tab-0">
           <Grid container sx={{ gap: "1.25rem", "@media (max-width: 600px)": { gap: "1rem" } }}>
             {posts.map(post => (
-              <Grid item xs={12} key={post.slug} sx={{ "&:last-child": { "& > hr": { display: "none" } } }}>
+              <Grid item xs={12} key={post.slug} sx={{ width: "100%", "&:last-child": { "& > hr": { display: "none" } } }}>
                 <PostItem data={post} />
                 <Divider sx={{ pt: 2.5, "@media (max-width: 600px)": { pt: "1rem" } }} />
               </Grid>

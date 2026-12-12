@@ -20,11 +20,12 @@ export default function PostItem({ data, wide = false }) {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
+          width: "100%",
           gap: "32px",
           "@media (max-width: 600px)": { gap: "1rem" },
         }}
       >
-        <Box sx={{ padding: "0 !important" }}>
+        <Box sx={{ padding: "0 !important", flex: "1 1 auto", minWidth: 0 }}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1, "@media (max-width: 600px)": { gap: 0.75 } }}>
             <Typography color="text.disabled" variant="body2">
               {data.dateLong}

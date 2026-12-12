@@ -1,7 +1,6 @@
 import * as React from "react"
 
 import ContactDrawer from "./ContactDrawer"
-import SearchDialog from "./SearchDialog"
 
 import BottomNavigation from "@mui/material/BottomNavigation"
 import BottomNavigationAction from "@mui/material/BottomNavigationAction"
@@ -14,7 +13,6 @@ import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined"
 import HomeIcon from "@mui/icons-material/Home"
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined"
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined"
-import SearchIcon from "@mui/icons-material/Search"
 
 function HideOnScroll({ children }) {
   const trigger = useScrollTrigger()
@@ -25,9 +23,8 @@ function HideOnScroll({ children }) {
   )
 }
 
-export default function BottomNav({ isRootPath, darkModeHook, site }) {
+export default function BottomNav({ isRootPath, darkModeHook }) {
   const [contactOpen, setContactOpen] = React.useState(false)
-  const [searchOpen, setSearchOpen] = React.useState(false)
   const toggleDrawer = open => event => {
     if (event.type === "keydown" && (event.key === "Tab" || event.key === "Shift")) return
     setContactOpen(open)
@@ -54,8 +51,6 @@ export default function BottomNav({ isRootPath, darkModeHook, site }) {
             }}
             icon={isRootPath ? <HomeIcon sx={{ color: "text.primary" }} /> : <HomeOutlinedIcon />}
           />
-          <BottomNavigationAction label="search" icon={<SearchIcon />} onClick={() => setSearchOpen(true)} />
-          <SearchDialog open={searchOpen} handleClose={() => setSearchOpen(false)} tags={site.tags} />
           <BottomNavigationAction label="Contact" onClick={toggleDrawer(true)} icon={<AlternateEmailOutlinedIcon />} />
           <ContactDrawer open={contactOpen} onClose={toggleDrawer(false)} />
           <BottomNavigationAction
