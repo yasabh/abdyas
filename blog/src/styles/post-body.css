@@ -137,3 +137,14 @@ img.cover {
 .post-body :not(pre) > code {
   overflow-wrap: anywhere;
 }
+/* Inline code reads as part of the sentence: a bit smaller than the text, light grey
+   background in both themes, instead of the dark Prism block colours. */
+.post-body :not(pre) > code,
+.post-body :not(pre) > code[class*="language-"] {
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  background: rgba(127, 127, 127, 0.15);
+  color: inherit;
+  text-shadow: none;
+  border-radius: 4px;
+}
