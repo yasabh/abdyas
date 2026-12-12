@@ -33,7 +33,7 @@ html.pre-dark body:not(.light-mode) {
   line-height: 32px;
   letter-spacing: -0.003em;
   word-break: break-word;
-  hyphens: auto;
+  hyphens: manual; /* no automatic "-" at line ends */
 }
 .post-body h1 {
   margin: 2.5rem 0 -10px;
