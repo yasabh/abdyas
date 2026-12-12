@@ -8,7 +8,7 @@ import Chip from "@mui/material/Chip"
 export default function TagsPage({ site }) {
   const n = site.tags.length
   return (
-    <Layout title={topicTitle("Story Topics")} site={site}>
+    <Layout active="topics" title={topicTitle("Story Topics")} site={site}>
       <TopicFrame heading={`${n > 1 ? `${n} topics` : `${n} topic`} to read about`} linkText="Back home" linkHref="/">
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
           {site.tags.map(tag => (

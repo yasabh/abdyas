@@ -23,7 +23,9 @@ const AUTHOR = "Abdyas"
 // Icon buttons in the top bar, drawn like gatekeeper's: 36px, no border, 17px line icons.
 const ICON = { viewBox: "0 0 24 24", width: 17, height: 17, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }
 const iconButton = { width: 36, height: 36, borderRadius: "10px", color: "text.secondary", "&:hover": { color: "primary.main", backgroundColor: "transparent" } }
-const headerButton = { color: "text.secondary", textTransform: "none", fontWeight: 400, minWidth: 0 }
+const headerButton = { color: "text.secondary", textTransform: "none", fontWeight: 400, minWidth: 0, px: 1.25, borderRadius: "999px" }
+// The page you are on: same pill shape, filled, so it reads as "you are here".
+const headerActive = { color: "text.primary", bgcolor: "action.selected", "&:hover": { bgcolor: "action.selected" } }
 // phone and tablet: Search sits in the top bar (the bottom nav has Home, Contact, Theme)
 const searchButton = {
   display: "none",
@@ -118,7 +120,7 @@ export default function Layout(props) {
   )
 }
 
-function LayoutBody({ isRootPath = false, title, site, extraDrawerContent, extraFooterContent, children }) {
+function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", title, site, extraDrawerContent, extraFooterContent, children }) {
   const { toggle } = useMode()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
@@ -141,10 +143,10 @@ function LayoutBody({ isRootPath = false, title, site, extraDrawerContent, extra
           <Box sx={{ maxWidth: "1134px", mx: "auto", px: "1.5rem", height: "56px", display: "flex", alignItems: "center", gap: 1 }}>
             <Logo />
             <Box sx={{ display: "flex", gap: "2px", alignItems: "center", "@media (max-width: 1080px)": { display: "none" } }}>
-              <Button size="small" href="/" sx={{ ...headerButton, ...(isRootPath ? { color: "text.primary" } : {}) }}>
+              <Button size="small" href="/" sx={{ ...headerButton, ...(active === "stories" ? headerActive : {}) }}>
                 Stories
               </Button>
-              <Button size="small" href="/tags" sx={headerButton}>
+              <Button size="small" href="/tags" sx={{ ...headerButton, ...(active === "topics" ? headerActive : {}) }}>
                 Topics
               </Button>
               <Button size="small" onClick={() => setContactOpen(true)} sx={{ ...headerButton, mr: 0.5 }}>

@@ -10,7 +10,7 @@ import Grid from "@mui/material/Grid"
 export default function TagPage({ site, tag, posts }) {
   const n = posts.length
   return (
-    <Layout title={topicTitle(tag)} site={site}>
+    <Layout active="topics" title={topicTitle(tag)} site={site}>
       <TopicFrame heading={`${n} post${n === 1 ? "" : "s"} tagged with "${tag}"`} linkText="Story Topics" linkHref="/tags">
         <Grid container sx={{ gap: "1.25rem", "@media (max-width: 600px)": { gap: "1rem" } }}>
           {posts.map(post => (
