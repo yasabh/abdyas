@@ -13,6 +13,7 @@ import Container from "@mui/material/Container"
 import CssBaseline from "@mui/material/CssBaseline"
 import Divider from "@mui/material/Divider"
 import IconButton from "@mui/material/IconButton"
+import Snackbar from "@mui/material/Snackbar"
 import Typography from "@mui/material/Typography"
 import { createTheme, responsiveFontSizes, ThemeProvider, useColorScheme } from "@mui/material/styles"
 
@@ -121,6 +122,7 @@ function LayoutBody({ isRootPath = false, title, site, extraDrawerContent, extra
   const { toggle } = useMode()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
+  const [notice, setNotice] = React.useState("") // a short note, e.g. for a feature still being built
 
   return (
       <Box sx={{ display: "block" }}>
@@ -237,6 +239,7 @@ function LayoutBody({ isRootPath = false, title, site, extraDrawerContent, extra
                           color="primary"
                           size="small"
                           sx={{ borderRadius: "2rem", textTransform: "none", fontWeight: 400 }}
+                          onClick={() => setNotice("Newsletter is in development.")}
                         >
                           Get Newsletter
                         </Button>
@@ -264,6 +267,14 @@ function LayoutBody({ isRootPath = false, title, site, extraDrawerContent, extra
           </Box>
         </Box>
         <BottomNav isRootPath={isRootPath} onToggleTheme={toggle} showFor={showFor} />
+        <Snackbar
+          open={Boolean(notice)}
+          message={notice}
+          autoHideDuration={4000}
+          onClose={() => setNotice("")}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+          sx={{ "@media (max-width: 1080px)": { bottom: "72px !important" } }} // above the bottom nav
+        />
       </Box>
   )
 }

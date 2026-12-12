@@ -4,6 +4,8 @@ import Chip from "@mui/material/Chip"
 import Tabs from "@mui/material/Tabs"
 import Typography from "@mui/material/Typography"
 
+const fade = stops => ({ maskImage: `linear-gradient(to right, ${stops})`, WebkitMaskImage: `linear-gradient(to right, ${stops})` })
+
 export default function TagsPanel({ tags }) {
   return (
     <Box
@@ -36,11 +38,15 @@ export default function TagsPanel({ tags }) {
           alignItems: "center",
           "& .MuiTabs-indicator": { display: "none" },
           "& .MuiTabs-flexContainer": { gap: ".5rem" },
-          // fade the right edge, so the chip under the arrow fades out instead of being cut in half
-          "& .MuiTabs-scroller": {
-            maskImage: "linear-gradient(to right, #000 calc(100% - 32px), transparent)",
-            WebkitMaskImage: "linear-gradient(to right, #000 calc(100% - 32px), transparent)",
-          },
+          // fade an edge that has more chips behind it (its arrow is enabled), so the chip under
+          // the arrow fades out instead of being cut in half; both edges when both have more
+          "& .MuiTabs-scroller": fade("#000 calc(100% - 32px), transparent"),
+          "&:has(> .MuiTabs-scrollButtons:last-child.Mui-disabled) .MuiTabs-scroller": { maskImage: "none", WebkitMaskImage: "none" },
+          "&:has(> .MuiTabs-scrollButtons:first-child:not(.Mui-disabled)) .MuiTabs-scroller": fade(
+            "transparent, #000 32px, #000 calc(100% - 32px), transparent"
+          ),
+          "&:has(> .MuiTabs-scrollButtons:first-child:not(.Mui-disabled)):has(> .MuiTabs-scrollButtons:last-child.Mui-disabled) .MuiTabs-scroller":
+            fade("transparent, #000 32px"),
         }}
       >
         {tags.map(tag => (

@@ -5,7 +5,7 @@ import kebabCase from "lodash/kebabCase.js"
 import readingTime from "reading-time"
 
 export const SITE = {
-  title: "Abdyas' Blog",
+  title: "blog.abdyas.dev",
   author: "Abdyas",
   description:
     "This blog is where I learn out loud, and share my technical notes and tutorials as I work through problems with a security-engineering mindset.",

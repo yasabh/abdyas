@@ -5,7 +5,7 @@ import { SITE, getPosts } from "../lib/posts.js"
 export async function GET(context) {
   const posts = await getPosts()
   return rss({
-    title: "Abdyas' Blog RSS Feed",
+    title: "blog.abdyas.dev",
     description: SITE.description,
     site: context.site,
     items: posts.map(p => ({

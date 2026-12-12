@@ -6,6 +6,6 @@ import { card, getPosts, getSiteData } from "../lib/posts.js"
 const site = await getSiteData()
 const posts = (await getPosts()).map(card)
 ---
-<Base title="Portfolio">
+<Base title="Stories">
   <IndexPage client:load site={site} posts={posts} />
 </Base>

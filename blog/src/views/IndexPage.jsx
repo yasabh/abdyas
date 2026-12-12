@@ -9,7 +9,7 @@ import Grid from "@mui/material/Grid"
 
 export default function IndexPage({ site, posts }) {
   return (
-    <Layout isRootPath title="Abdyas' Blog" site={site}>
+    <Layout isRootPath title="blog.abdyas.dev" site={site}>
       <Container
         maxWidth="string"
         disableGutters
