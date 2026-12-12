@@ -33,7 +33,7 @@ export default function PanelRight({ site, extraDrawerContent }) {
       }}
     >
       <Box sx={{ height: "100%", position: "relative", display: "inline-block", width: "100%" }}>
-        <Box sx={{ position: "sticky", top: "0px", marginTop: "0px", display: "block" }}>
+        <Box sx={{ position: "sticky", top: "57px", marginTop: "0px", display: "block" }}>{/* below the 57px sticky top bar */}
           <Box
             sx={{
               padding: "1.5rem 1.5rem",
