@@ -56,6 +56,14 @@ function onPrivacy(e) {
   $("privacy").showModal();
 }
 
+/** Contact opens the form as a popup; a fresh open shows the form again after a send. */
+function onContact(e) {
+  if (e) e.preventDefault();
+  store.set({ sent: false });
+  $("banner").hidden = true;
+  $("contact").showModal();
+}
+
 /** A click on the dimmed area around the popup closes it. */
 function onBackdrop(e) {
   if (e.target === e.currentTarget) e.currentTarget.close();
@@ -107,6 +115,9 @@ function bindHandlers() {
   $("msg").addEventListener("submit", onSubmit);
   $("privacyLink").addEventListener("click", onPrivacy);
   $("privacy").addEventListener("click", onBackdrop);
+  $("contactLink").addEventListener("click", onContact);
+  $("contact").addEventListener("click", onBackdrop);
+  $("contactEmail").addEventListener("click", () => { $("contact").close(); $("showEmail").click(); });
   window.addEventListener("unhandledrejection", (e) => showError(e.reason));
 }
 
@@ -116,6 +127,7 @@ function start() {
   bindHandlers();
   $("year").textContent = new Date().getFullYear();
   store.notify();
+  if (location.hash === "#contact") onContact(); // an old link to the contact section
 }
 
 start();

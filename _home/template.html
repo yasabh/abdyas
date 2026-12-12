@@ -38,7 +38,7 @@
     <div class="top-right">
       <nav aria-label="Sections">
         <a class="nav" href="https://blog.abdyas.dev/">Blog</a>
-        <a class="nav" href="#contact">Contact</a>
+        <a class="nav" href="#contact" id="contactLink">Contact</a>
       </nav>
       <button class="mode" id="theme" type="button" aria-label="Switch theme">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
@@ -79,30 +79,6 @@
       </section>
     </div>
 
-    <section class="row ink" id="contact" aria-labelledby="talk">
-      <div class="talk-head">
-        <h2 id="talk">Let's talk</h2>
-      </div>
-      <form id="msg" novalidate>
-        <h3 class="eyebrow">Reach me out:</h3>
-        <div class="pair">
-          <label><span class="sr">Your name</span>
-            <input name="name" placeholder="Your name" required maxlength="100" autocomplete="name"></label>
-          <label><span class="sr">Your Email address</span>
-            <input name="email" type="email" placeholder="Your Email address" required maxlength="200" autocomplete="email"></label>
-        </div>
-        <label><span class="sr">Message</span>
-          <textarea name="message" placeholder="Message" required maxlength="4000"></textarea></label>
-        <div class="ts" id="tsForm"></div>
-        <button class="send" id="send" type="submit">Send Message</button>
-      </form>
-      <!-- Replaces the form once a message is sent; a reload brings the form back. -->
-      <div class="done" id="done" role="status" hidden>
-        <span class="done-mark"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <p>Sent. Thank you!</p>
-      </div>
-      <p class="banner" id="banner" role="status" hidden></p>
-    </section>
   </main>
 
   <footer class="foot">
@@ -116,8 +92,24 @@
 {{privacy}}
       <form class="privacy-actions" method="dialog">
         <button class="action pri">Got it</button>
-        <a class="action" href="/privacy">Read full policy</a>
       </form>
+    </div>
+  </dialog>
+  <!-- Contact sheet, opened by Contact in the header (and by a link to #contact); same layout as the blog's. -->
+  <dialog id="contact" aria-labelledby="contact-h">
+    <div class="contact-box">
+      <h2 id="contact-h">Reach out anytime! 👋</h2>
+      <p class="lead">Have any questions, feedback or want to say hi? Fill the form, or <button class="inline-link" id="contactEmail" type="button">email me</button> whenever convenient.</p>
+      <form id="msg" novalidate>
+        <label class="field"><input name="name" placeholder=" " required maxlength="100" autocomplete="name"><span>Name *</span></label>
+        <label class="field"><input name="email" type="email" placeholder=" " required maxlength="200" autocomplete="email"><span>Email *</span></label>
+        <label class="field"><textarea name="message" placeholder="Something nice 😅" required maxlength="4000" rows="3"></textarea><span>Message *</span></label>
+        <div class="ts" id="tsForm"></div>
+        <button class="send" id="send" type="submit">Send</button>
+      </form>
+      <!-- Replaces the form once a message is sent; opening the sheet again brings the form back. -->
+      <p class="done" id="done" role="status" hidden>Sent. Thank you!</p>
+      <p class="banner" id="banner" role="status" hidden></p>
     </div>
   </dialog>
 </div>
