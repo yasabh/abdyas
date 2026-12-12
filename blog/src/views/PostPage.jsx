@@ -144,14 +144,14 @@ function ImageZoom() {
   )
 }
 
-// End of the post on phones and tablets, where the right panel is hidden.
+// End of the post: claps on every size; More stories only on phones and tablets,
+// where the right panel (which shows it on desktop) is hidden.
 function PostEnd({ lyketId, previous, next }) {
   return (
     <Box
       data-pagefind-ignore
       sx={{
-        display: "none",
-        "@media (max-width: 1080px)": { display: "flex" },
+        display: "flex",
         flexDirection: "column",
         gap: 3,
         mt: 4,
@@ -166,7 +166,9 @@ function PostEnd({ lyketId, previous, next }) {
           Clap if you liked it
         </Typography>
       </Box>
-      <MoreStories previous={previous} next={next} />
+      <Box sx={{ display: "none", "@media (max-width: 1080px)": { display: "block" } }}>
+        <MoreStories previous={previous} next={next} />
+      </Box>
     </Box>
   )
 }

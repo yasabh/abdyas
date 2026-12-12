@@ -18,7 +18,7 @@ MUI React components.
 - Every post gets these without extra work: text in self-hosted Charis SIL (the free Charter
   design, so Windows and Android match Mac); an image alone in a paragraph becomes a figure
   whose alt text is the caption (write the alt as the caption) and opens full size on tap;
-  on phones and tablets the post ends with Claps and More stories (the right panel is hidden there).
+  the post ends with Claps, plus More stories on phones and tablets (the right panel is hidden there).
 - Search: [Pagefind](https://pagefind.app) indexes `dist/` after the build; the dialog
   loads `/pagefind/pagefind.js`. Not available in `npm run dev`.
 - RSS at `/rss.xml` (the home page build reads its newest post), sitemap at
