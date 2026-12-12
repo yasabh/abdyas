@@ -46,6 +46,7 @@ function render(state) {
 
   $("msg").hidden = state.sent;
   $("done").hidden = !state.sent;
+  $("contact-h").hidden = $("contactLead").hidden = state.sent; // once sent, only the thank-you shows
 }
 
 // --- handlers ---

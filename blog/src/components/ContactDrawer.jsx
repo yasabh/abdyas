@@ -84,7 +84,8 @@ export default function ContactDrawer(props) {
     <Drawer anchor={"bottom"} open={props.open} onClose={props.onClose} PaperProps={{ elevation: 0 }} sx={{ backdropFilter: "blur(4px)" }}>
       <Container maxWidth="sm">
         <Box sx={{ my: "1.25rem", gap: "1rem", display: "flex", flexDirection: "column" }}>
-          <Box sx={{ mb: "0.5rem" }}>
+          {/* once sent, only the thank-you shows */}
+          <Box sx={{ mb: "0.5rem", display: status === "sent" ? "none" : "block" }}>
             <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
               Reach out anytime! 👋
             </Typography>
