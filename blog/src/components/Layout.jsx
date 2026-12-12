@@ -84,6 +84,13 @@ const theme = responsiveFontSizes(
   createTheme({
     cssVariables: { colorSchemeSelector: ".mode-%s" },
     colorSchemes: { light: { palette: PALETTE.light }, dark: { palette: PALETTE.dark } },
+    // Tags are outlined and a bit smaller, so they don't look like the filled "current page" pill.
+    components: {
+      MuiChip: {
+        defaultProps: { variant: "outlined" },
+        styleOverrides: { sizeMedium: { height: 28, fontSize: 13 } },
+      },
+    },
   })
 )
 
