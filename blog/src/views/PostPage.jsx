@@ -2,7 +2,6 @@
 import * as React from "react"
 
 import Layout from "../components/Layout"
-import PostItem from "../components/PostItem"
 import ProgressAppBar from "../components/ProgressAppBar"
 import { ClampTypography, panelHeading } from "../components/PinnedPosts"
 
@@ -10,7 +9,6 @@ import Avatar from "@mui/material/Avatar"
 import Box from "@mui/material/Box"
 import Chip from "@mui/material/Chip"
 import Container from "@mui/material/Container"
-import Divider from "@mui/material/Divider"
 import IconButton from "@mui/material/IconButton"
 import Stack from "@mui/material/Stack"
 import Tooltip from "@mui/material/Tooltip"
@@ -142,14 +140,6 @@ export default function PostPage({ site, post, tags, previous, next, children })
           <PostTags tags={tags} />
           <MoreStories previous={previous} next={next} />
         </>
-      }
-      extraFooterContent={
-        <Box sx={{ display: "flex", flexDirection: "column", gap: "1rem", pt: "2rem" }}>
-          {next && <Divider />}
-          {next && <PostItem data={next} />}
-          {previous && <Divider />}
-          {previous && <PostItem data={previous} />}
-        </Box>
       }
     >
       <ProgressAppBar text={post.title} percent={percent} />
