@@ -8,7 +8,9 @@ import { ClampTypography, panelHeading } from "../components/PinnedPosts"
 import Avatar from "@mui/material/Avatar"
 import Box from "@mui/material/Box"
 import Chip from "@mui/material/Chip"
+import Button from "@mui/material/Button"
 import Container from "@mui/material/Container"
+import Dialog from "@mui/material/Dialog"
 import IconButton from "@mui/material/IconButton"
 import Stack from "@mui/material/Stack"
 import Tooltip from "@mui/material/Tooltip"
@@ -107,6 +109,38 @@ function Claps({ id }) {
     <Provider apiKey={LYKET_KEY} theme={{ colors: { primary: "inherit", text: "inherit", highlight: "#3b5bdb20" } }}>
       <ClapButton id={id} hideCounterIfLessThan={1} />
     </Provider>
+  )
+}
+
+// Tap a post image to see it big: wide screenshots are unreadable at phone width.
+// Works for every post: any image inside a figure in the post body.
+function ImageZoom() {
+  const [img, setImg] = React.useState(null)
+  React.useEffect(() => {
+    const onClick = e => {
+      const el = e.target.closest(".post-body figure img")
+      if (el) setImg({ src: el.currentSrc || el.src, alt: el.alt, width: el.naturalWidth })
+    }
+    document.addEventListener("click", onClick)
+    return () => document.removeEventListener("click", onClick)
+  }, [])
+  if (!img) return null
+  // At least screen-wide, up to 1200px (or its own size): pan sideways on a phone.
+  const width = Math.max(document.documentElement.clientWidth, Math.min(img.width, 1200))
+  return (
+    <Dialog open fullScreen onClose={() => setImg(null)}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1, borderBottom: 1, borderColor: "divider" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary", flex: 1, minWidth: 0 }} noWrap>
+          {img.alt}
+        </Typography>
+        <Button size="small" variant="outlined" onClick={() => setImg(null)} color="primary" sx={{ borderRadius: "2rem", textTransform: "none", fontWeight: 400 }}>
+          Close
+        </Button>
+      </Box>
+      <Box sx={{ overflow: "auto", flex: 1, display: "flex", alignItems: "safe center" }}>
+        <img src={img.src} alt={img.alt} style={{ width, maxWidth: "none", height: "auto", display: "block", margin: "auto" }} />
+      </Box>
+    </Dialog>
   )
 }
 
@@ -246,6 +280,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
           </header>
           <div className="post-body">{children}</div>
         </Container>
+        <ImageZoom />
       </article>
     </Layout>
   )

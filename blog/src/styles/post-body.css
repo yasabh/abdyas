@@ -108,6 +108,7 @@ html.pre-dark body:not(.light-mode) {
   max-width: 1440px;
   height: auto;
   margin: 0 auto;
+  cursor: zoom-in; /* tap opens it big (ImageZoom in PostPage.jsx) */
 }
 
 @media (max-width: 600px) {
