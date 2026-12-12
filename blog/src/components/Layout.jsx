@@ -39,9 +39,9 @@ function Logo() {
           <rect className="ab-cur" x="1188" y="-1195" width="460" height="1110" fill="#45454a" />
         </g>
       </svg>
-      <svg viewBox="130 -1576 17731 2020" height="18" aria-hidden="true" style={{ display: "block" }}>
+      <Box component="svg" viewBox="130 -1576 17731 2020" aria-hidden="true" sx={{ display: "block", height: "18px", width: "auto", "@media (max-width: 600px)": { height: "15px" } }}>
         <path fill="currentColor" d={BLOG_WORDMARK_D} />
-      </svg>
+      </Box>
     </Box>
   )
 }
@@ -99,12 +99,11 @@ export default function Layout({ isRootPath = false, title, site, extraDrawerCon
             backdropFilter: "blur(8px)",
             borderBottom: "1px solid",
             borderColor: "divider",
-            "@media (max-width: 1080px)": { display: "none" },
           }}
         >
           <Box sx={{ maxWidth: "1134px", mx: "auto", px: "1.5rem", height: "56px", display: "flex", alignItems: "center", gap: 1 }}>
             <Logo />
-            <Box sx={{ display: "flex", gap: "2px", alignItems: "center" }}>
+            <Box sx={{ display: "flex", gap: "2px", alignItems: "center", "@media (max-width: 1080px)": { display: "none" } }}>
               <Button size="small" href="/" sx={{ ...headerButton, ...(isRootPath ? { color: "text.primary" } : {}) }}>
                 Stories
               </Button>
@@ -127,7 +126,7 @@ export default function Layout({ isRootPath = false, title, site, extraDrawerCon
         </Box>
         <Box sx={{ display: "block", margin: "auto", maxWidth: "1134px" }}>
           <Box sx={{ display: "flex" }} data-is-root-path={isRootPath}>
-            <Box sx={{ display: "flex", flexDirection: "column", minHeight: "calc(100vh - 57px)", minWidth: 0, flex: "1 1 auto", "@media (max-width: 1080px)": { minHeight: "100vh" } }}>
+            <Box sx={{ display: "flex", flexDirection: "column", minHeight: "calc(100vh - 57px)", minWidth: 0, flex: "1 1 auto" }}>
               <Container
                 disableGutters
                 maxWidth="string"
@@ -135,7 +134,7 @@ export default function Layout({ isRootPath = false, title, site, extraDrawerCon
                   maxWidth: "692px",
                   py: "1.25rem",
                   // the home page name is already in the top bar on desktop
-                  ...(isRootPath ? { "@media (min-width: 1081px)": { display: "none" } } : {}),
+                  ...(isRootPath ? { display: "none" } : {}),
                   "@media (max-width: 600px)": { py: "0.75rem", px: "1.5rem" },
                 }}
               >
