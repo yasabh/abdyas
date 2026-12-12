@@ -38,6 +38,8 @@ export default function TagsPanel({ tags }) {
           alignItems: "center",
           "& .MuiTabs-indicator": { display: "none" },
           "& .MuiTabs-flexContainer": { gap: ".5rem" },
+          // round arrows (MUI's default is a tall rectangle that shows square on hover)
+          "& .MuiTabs-scrollButtons": { width: 28, height: 28, flexShrink: 0, borderRadius: "50%", overflow: "hidden" },
           // fade an edge that has more chips behind it (its arrow is enabled), so the chip under
           // the arrow fades out instead of being cut in half; both edges when both have more
           "& .MuiTabs-scroller": fade("#000 calc(100% - 32px), transparent"),
