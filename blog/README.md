@@ -21,7 +21,7 @@ MUI React components.
   `/sitemap-index.xml`.
 - `public/sw.js` removes the offline service worker the Gatsby version installed.
 - Claps: [Lyket](https://lyket.dev); the public key comes from the build variable
-  `PUBLIC_LYKET_API_KEY`. Contact form: Getform.
+  `PUBLIC_LYKET_API_KEY`. Contact form: posts to `https://abdyas.dev/api/contact` (the home Worker, same Turnstile check as the home page; it allows this origin by CORS).
 
 ## Security
 

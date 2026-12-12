@@ -24,7 +24,7 @@ export default defineConfig({
   security: {
     csp: {
       scriptDirective: {
-        resources: ["'self'", "https://static.cloudflareinsights.com", "'wasm-unsafe-eval'"],
+        resources: ["'self'", "https://static.cloudflareinsights.com", "https://challenges.cloudflare.com", "'wasm-unsafe-eval'"],
       },
       styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
     },
