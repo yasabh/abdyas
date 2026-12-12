@@ -101,7 +101,15 @@ p { margin: 0; }
   color: var(--muted);
   transition: color .15s;
 }
-.mode:hover { color: var(--text); }
+.mode:hover { color: var(--accent); }
+/* same icons as the blog: sun in dark mode, moon in light mode */
+.mode .for-dark { display: none; }
+:root[data-theme="dark"] .mode .for-dark { display: block; }
+:root[data-theme="dark"] .mode .for-light { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mode .for-dark { display: block; }
+  :root:not([data-theme="light"]) .mode .for-light { display: none; }
+}
 
 .eyebrow {
   display: block;
