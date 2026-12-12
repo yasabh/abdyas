@@ -87,14 +87,14 @@ export default function ContactDrawer(props) {
           {/* once sent, only the thank-you shows */}
           <Box sx={{ mb: "0.5rem", display: status === "sent" ? "none" : "block" }}>
             <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
-              Reach out anytime! 👋
+              Reach me out
             </Typography>
             <Typography variant="body1" sx={{ color: "text.secondary", maxWidth: "360px", lineHeight: "1.43" }}>
               Have any questions, feedback or want to say hi? Fill the form, or{" "}
               <Link href="https://abdyas.dev" color={"inherit"}>
                 email me
-              </Link>{" "}
-              whenever convenient.
+              </Link>
+              , whichever is convenient.
             </Typography>
           </Box>
           {status === "sent" ? (
