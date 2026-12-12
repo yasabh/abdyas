@@ -7,6 +7,7 @@
   --post-disabled: #8a8984;
   --post-mark: #3b5bdb14;
   --post-divider: rgba(0, 0, 0, 0.12);
+  --post-caption: #5f5e5a; /* text.secondary: 4.5:1 or more on both backgrounds */
   --post-serif: "Charis SIL", Charter, Georgia, serif;
 }
 /* body.dark-mode is set by the React layout; html.pre-dark covers the moment before it loads. */
@@ -17,6 +18,7 @@ html.pre-dark body:not(.light-mode) {
   --post-disabled: #86868b;
   --post-mark: #e9daac20;
   --post-divider: rgba(255, 255, 255, 0.12);
+  --post-caption: #a1a1a6;
 }
 html.pre-dark body:not(.light-mode) {
   background-color: #0d0f0b;
@@ -109,6 +111,15 @@ html.pre-dark body:not(.light-mode) {
   height: auto;
   margin: 0 auto;
   cursor: zoom-in; /* tap opens it big (ImageZoom in PostPage.jsx) */
+}
+/* Caption (the image's alt text): small, muted, centred under the image. */
+.post-body figcaption {
+  margin-top: 0.6rem;
+  color: var(--post-caption);
+  font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
 }
 
 @media (max-width: 600px) {
