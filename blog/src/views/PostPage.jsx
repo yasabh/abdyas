@@ -41,7 +41,7 @@ function MoreStories({ previous, next }) {
       <Typography variant="h3" sx={panelHeading}>
         More stories
       </Typography>
-      <Stack spacing={3}>
+      <Stack spacing={2}>
         {[next, previous].map(item => {
           if (!item) return null
           return (
@@ -106,7 +106,7 @@ function Claps({ id }) {
   if (!lyket) return null
   const { Provider, ClapButton } = lyket
   return (
-    <Provider apiKey={LYKET_KEY} theme={{ colors: { primary: "inherit", text: "inherit", highlight: "#6200EE20" } }}>
+    <Provider apiKey={LYKET_KEY} theme={{ colors: { primary: "inherit", text: "inherit", highlight: "#3b5bdb20" } }}>
       <ClapButton id={id} hideCounterIfLessThan={1} />
     </Provider>
   )
@@ -144,7 +144,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
         </>
       }
       extraFooterContent={
-        <Box sx={{ display: "flex", flexDirection: "column", gap: "1.5rem", pt: "4rem" }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: "1rem", pt: "2rem" }}>
           {next && <Divider />}
           {next && <PostItem data={next} />}
           {previous && <Divider />}
@@ -218,7 +218,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
                 </Box>
               </Stack>
             </Box>
-            <Box py={4}>
+            <Box py={2.5}>
               <Box>
                 <Typography
                   variant="h1"
@@ -250,7 +250,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
                 </Typography>
               </Box>
             </Box>
-            <Box sx={{ maxHeight: "40rem", pb: "4rem", "& > img": { maxHeight: "40rem", objectFit: "cover" } }}>
+            <Box sx={{ maxHeight: "40rem", pb: "2rem", "& > img": { maxHeight: "40rem", objectFit: "cover" } }}>
               <img src={post.image} width={post.imageWidth} height={post.imageHeight} alt="" className="cover" />
             </Box>
           </header>

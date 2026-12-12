@@ -2,10 +2,10 @@
    MDX components produced (src/components/MdxComponents.js before the Astro move). */
 
 :root {
-  --post-text: #1d1d1f;
-  --post-body: #1d1d1f;
-  --post-disabled: rgba(0, 0, 0, 0.48);
-  --post-mark: #6200ee10;
+  --post-text: #1c1c1a;
+  --post-body: #2b2b28;
+  --post-disabled: #8a8984;
+  --post-mark: #3b5bdb14;
   --post-divider: rgba(0, 0, 0, 0.12);
 }
 /* body.dark-mode is set by the React layout; html.pre-dark covers the moment before it loads. */
@@ -18,14 +18,14 @@ html.pre-dark body:not(.light-mode) {
   --post-divider: rgba(255, 255, 255, 0.12);
 }
 html.pre-dark body:not(.light-mode) {
-  background-color: rgb(18, 18, 18);
+  background-color: #0d0f0b;
 }
 
 .post-body {
   color: var(--post-text);
 }
 .post-body p {
-  margin: 1.5rem 0 0;
+  margin: 1.25rem 0 0;
   color: var(--post-body);
   font-family: Charter, serif;
   font-weight: 400;
@@ -36,7 +36,7 @@ html.pre-dark body:not(.light-mode) {
   hyphens: auto;
 }
 .post-body h1 {
-  margin: 4rem 0 -14px;
+  margin: 2.5rem 0 -10px;
   font-family: "Roboto", "Helvetica", "Arial", sans-serif;
   font-size: 24px;
   font-weight: 900;
@@ -44,7 +44,7 @@ html.pre-dark body:not(.light-mode) {
   letter-spacing: 0;
 }
 .post-body h2 {
-  margin: 3rem 0 -14px;
+  margin: 2rem 0 -10px;
   font-family: "Roboto", "Helvetica", "Arial", sans-serif;
   font-size: 20px;
   font-weight: 900;
@@ -52,7 +52,7 @@ html.pre-dark body:not(.light-mode) {
   letter-spacing: 0;
 }
 .post-body blockquote {
-  margin: 2rem 0;
+  margin: 1.5rem 0;
   padding-left: 16px;
   line-height: 32px;
   border-left: 3px solid var(--post-disabled);
@@ -66,12 +66,12 @@ html.pre-dark body:not(.light-mode) {
 }
 .post-body ul {
   padding-left: 2rem;
-  margin-top: 2rem;
-  margin-bottom: 4rem;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
 }
 .post-body li {
   list-style-type: square;
-  margin-top: 1.14em;
+  margin-top: 0.7em;
   margin-bottom: -0.46em;
   padding-left: 0.5rem;
   font-family: Charter, serif;
@@ -99,7 +99,7 @@ html.pre-dark body:not(.light-mode) {
   color: inherit;
 }
 .post-body figure {
-  margin: 2rem 0;
+  margin: 1.5rem 0;
   padding: 0;
 }
 .post-body figure img {
@@ -117,11 +117,11 @@ html.pre-dark body:not(.light-mode) {
   }
   .post-body h1 {
     font-size: 20px;
-    margin-top: 2.5rem;
+    margin-top: 2rem;
   }
   .post-body h2 {
     font-size: 17px;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
 }
 

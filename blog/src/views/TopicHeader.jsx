@@ -23,7 +23,7 @@ export function topicTitle(text) {
 export default function TopicFrame({ heading, linkText, linkHref, children }) {
   return (
     <Container maxWidth="string" disableGutters sx={{ maxWidth: "692px", "@media (max-width: 600px)": { px: "1.5rem" } }}>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: "2rem", "@media (max-width: 600px)": { gap: "1.5rem" } }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: "1.25rem", "@media (max-width: 600px)": { gap: "1rem" } }}>
         <Box
           sx={{
             display: "flex",

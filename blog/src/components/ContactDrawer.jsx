@@ -23,13 +23,13 @@ export default function ContactDrawer(props) {
         <form action="https://getform.io/f/aqoeglla" method="POST">
           <Box
             sx={{
-              my: "2rem",
+              my: "1.25rem",
               gap: "1rem",
               display: "flex",
               flexDirection: "column",
             }}
           >
-            <Box sx={{ mb: "1.5rem" }}>
+            <Box sx={{ mb: "0.5rem" }}>
               <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
                 Reach out anytime! 👋
               </Typography>

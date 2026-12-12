@@ -24,7 +24,7 @@ export default function PanelRight({ site, extraDrawerContent }) {
     <Box
       sx={{
         display: "block",
-        minHeight: "100vh",
+        minHeight: "calc(100vh - 57px)",
         borderLeft: "1px solid",
         borderColor: "divider",
         width: "394px",
@@ -36,11 +36,11 @@ export default function PanelRight({ site, extraDrawerContent }) {
         <Box sx={{ position: "sticky", top: "0px", marginTop: "0px", display: "block" }}>
           <Box
             sx={{
-              padding: "2.5rem 2rem",
+              padding: "1.5rem 1.5rem",
               display: "flex",
               flexDirection: "column",
               justifyContent: "packed",
-              gap: "60px",
+              gap: "32px",
             }}
           >
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>

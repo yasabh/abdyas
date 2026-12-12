@@ -13,11 +13,11 @@ export default function TagPage({ site, tag, posts }) {
   return (
     <Layout title={topicTitle(tag)} site={site}>
       <TopicFrame heading={`${n} post${n === 1 ? "" : "s"} tagged with "${tag}"`} linkText="Story Topics" linkHref="/tags">
-        <Grid container sx={{ gap: "2rem", "@media (max-width: 600px)": { gap: "1.5rem" } }}>
+        <Grid container sx={{ gap: "1.25rem", "@media (max-width: 600px)": { gap: "1rem" } }}>
           {posts.map(post => (
             <Box key={post.slug} sx={{ width: "100%", "&:last-child": { "& > hr": { display: "none" } } }}>
               <PostItem data={post} wide />
-              <Divider sx={{ width: "100%", pt: 4, "@media (max-width: 600px)": { pt: "1.5rem" } }} />
+              <Divider sx={{ width: "100%", pt: 2.5, "@media (max-width: 600px)": { pt: "1rem" } }} />
             </Box>
           ))}
         </Grid>

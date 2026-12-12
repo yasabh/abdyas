@@ -19,3 +19,37 @@ pre {
 img {
   width: 100%;
 }
+
+/* Page background: gatekeeper's warm paper colours, a soft glow top left, and a thin line
+   grid at the top of the page that fades out, so nothing sits behind the article text. */
+:root {
+  --page-line: rgba(40, 60, 110, 0.05);
+  --page-glow: rgba(59, 91, 219, 0.08);
+}
+body.dark-mode,
+html.pre-dark body:not(.light-mode) {
+  --page-line: rgba(236, 235, 225, 0.055);
+  --page-glow: rgba(233, 218, 172, 0.09);
+}
+body {
+  position: relative;
+  background-image: radial-gradient(60rem 30rem at 10% -10%, var(--page-glow), transparent 70%);
+  background-repeat: no-repeat;
+}
+body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 460px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--page-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--page-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 75% 100% at 50% 0%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 100% at 50% 0%, #000 10%, transparent 78%);
+}

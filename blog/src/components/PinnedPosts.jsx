@@ -25,11 +25,11 @@ export const panelHeading = {
 
 export default function PinnedPosts({ posts }) {
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
       <Typography variant="h3" sx={panelHeading}>
         Pinned Stories
       </Typography>
-      <Stack spacing={3}>
+      <Stack spacing={2}>
         {posts.map(item => (
           <Box
             key={item.slug}

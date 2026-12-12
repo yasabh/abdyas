@@ -37,6 +37,11 @@ export default function TagsPanel({ tags }) {
           alignItems: "center",
           "& .MuiTabs-indicator": { display: "none" },
           "& .MuiTabs-flexContainer": { gap: ".5rem" },
+          // fade the right edge, so the chip under the arrow fades out instead of being cut in half
+          "& .MuiTabs-scroller": {
+            maskImage: "linear-gradient(to right, #000 calc(100% - 32px), transparent)",
+            WebkitMaskImage: "linear-gradient(to right, #000 calc(100% - 32px), transparent)",
+          },
         }}
       >
         {tags.map(tag => (
