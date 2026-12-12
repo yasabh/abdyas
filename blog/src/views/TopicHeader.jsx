@@ -1,5 +1,4 @@
 // Header and frame shared by the topics list and a single topic.
-import * as React from "react"
 
 import Box from "@mui/material/Box"
 import Container from "@mui/material/Container"

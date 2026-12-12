@@ -1,6 +1,5 @@
 // Link to the GitHub profile. No follower count: fetching it sent every visitor's IP
 // to GitHub, and the icon is a local SVG instead of a third-party image.
-import * as React from "react"
 
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"

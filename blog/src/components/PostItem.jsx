@@ -1,5 +1,4 @@
 // One post in a list (home and tag pages).
-import * as React from "react"
 
 import Box from "@mui/material/Box"
 import Chip from "@mui/material/Chip"
