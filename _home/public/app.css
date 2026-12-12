@@ -42,7 +42,7 @@ p { margin: 0; }
 /* Text for screen readers and search engines; the visible name is the SVG next to it. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.frame { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.frame { position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .row { position: relative; border-top: 1px solid var(--line); }
 /* "+" marks where row lines meet the frame */
 .row::before, .row::after {
@@ -57,6 +57,19 @@ p { margin: 0; }
 }
 .row::before { left: -7px; }
 .row::after { right: -7px; }
+/* the same marks where the frame closes at the bottom */
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 13px;
+  height: 13px;
+  background:
+    linear-gradient(var(--muted), var(--muted)) center / 1.2px 100% no-repeat,
+    linear-gradient(var(--muted), var(--muted)) center / 100% 1.2px no-repeat;
+}
+.frame::before { left: -7px; }
+.frame::after { right: -7px; }
 
 .split { display: flex; flex-wrap: wrap; }
 .cell { padding: 40px 36px; }
