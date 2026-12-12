@@ -145,17 +145,20 @@ img.cover {
   height: auto;
 }
 
-/* Long inline code (System.Net.Sockets.TCPClient) may break anywhere, so it never pushes the
-   page wider than a phone screen; code blocks keep their own sideways scroll. */
+/* Long inline code (System.Net.Sockets.TCPClient) breaks anywhere, at the line end too, so it
+   fills the line instead of jumping whole to the next one and never pushes the page wider
+   than a phone screen; code blocks keep their own sideways scroll. */
 .post-body :not(pre) > code {
-  overflow-wrap: anywhere;
+  word-break: break-all;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone; /* each piece keeps its padding and rounded box */
 }
 /* Inline code reads as part of the sentence: a bit smaller than the text, light grey
    background in both themes, instead of the dark Prism block colours. */
 .post-body :not(pre) > code,
 .post-body :not(pre) > code[class*="language-"] {
   font-size: 0.85em;
-  padding: 0.1em 0.35em;
+  padding: 0.1em 0.2em;
   background: rgba(127, 127, 127, 0.15);
   color: inherit;
   text-shadow: none;
