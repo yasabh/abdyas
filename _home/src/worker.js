@@ -1,21 +1,29 @@
 // abdyas.dev home: serves the static page and two small APIs.
 //   POST /api/email   {token}                        -> {email}  (address never in the HTML)
 //   POST /api/contact {name, email, message, token}  -> {ok}     (forwarded to my inbox)
+// /api/contact is also called by the blog's contact form (cross-origin, CORS below).
 // Both need a valid Cloudflare Turnstile token. Settings live in Cloudflare, not in the repo:
 //   vars: FROM_EMAIL   secrets: CONTACT_EMAIL (inbox, never shown),
 //   PUBLIC_EMAIL (shown to visitors), TURNSTILE_SECRET
 
 const LIMITS = { name: 100, email: 200, message: 4000 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Other sites allowed to call an API, per path. Only the blog, and only the contact form.
+const CROSS_ORIGINS = { "/api/contact": ["https://blog.abdyas.dev"] };
 
 export default {
   // Only /api/* reaches this worker (run_worker_first in wrangler.jsonc); static files and
   // their security headers (public/_headers) are served by Cloudflare without it.
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/api/email") return handle(request, env, revealEmail);
-    if (pathname === "/api/contact") return handle(request, env, sendContact);
-    return json({ error: "Not found" }, 404);
+    const cors = corsHeaders(request, pathname);
+    if (request.method === "OPTIONS" && cors) return new Response(null, { status: 204, headers: cors });
+    let res;
+    if (pathname === "/api/email") res = await handle(request, env, revealEmail);
+    else if (pathname === "/api/contact") res = await handle(request, env, sendContact, cors);
+    else res = json({ error: "Not found" }, 404);
+    if (cors) for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+    return res;
   },
 };
 
@@ -29,11 +37,24 @@ const json = (body, status = 200) =>
     },
   });
 
-/** Shared checks for every API call: POST, JSON, same origin, human. */
-async function handle(request, env, action) {
+/** CORS headers when an allowed other site calls `pathname`, else null (same-origin only). */
+function corsHeaders(request, pathname) {
+  const origin = request.headers.get("Origin");
+  if (!(CROSS_ORIGINS[pathname] || []).includes(origin)) return null;
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    vary: "Origin",
+  };
+}
+
+/** Shared checks for every API call: POST, JSON, own or allowed origin, human. */
+async function handle(request, env, action, cors = null) {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const origin = request.headers.get("Origin");
-  if (origin !== new URL(request.url).origin) return json({ error: "Bad origin" }, 403);
+  if (origin !== new URL(request.url).origin && !cors) return json({ error: "Bad origin" }, 403);
   if (!(request.headers.get("content-type") || "").startsWith("application/json")) {
     return json({ error: "Expected JSON" }, 415);
   }
@@ -57,7 +78,7 @@ async function handle(request, env, action) {
   if (!human) return json({ error: "Couldn't verify you're human. Please retry." }, 403);
 
   try {
-    return await action(body, env);
+    return await action(body, env, origin);
   } catch (e) {
     console.error("api error", e?.code, e?.message);
     return json({ error: "Something went wrong. Please try again later." }, 500);
@@ -85,7 +106,7 @@ async function revealEmail(_body, env) {
   return json({ email: env.PUBLIC_EMAIL });
 }
 
-async function sendContact(body, env) {
+async function sendContact(body, env, origin) {
   const name = clean(body.name, LIMITS.name);
   const email = clean(body.email, LIMITS.email);
   const message = clean(body.message, LIMITS.message, true);
@@ -98,7 +119,7 @@ async function sendContact(body, env) {
     from: { email: env.FROM_EMAIL, name: "abdyas.dev contact form" },
     replyTo: { email, name },
     subject: `abdyas.dev: message from ${name}`,
-    text: `${message}\n\n--\n${name} <${email}>\nSent from the contact form on abdyas.dev`,
+    text: `${message}\n\n--\n${name} <${email}>\nSent from the contact form on ${new URL(origin).host}`,
   });
   return json({ ok: true });
 }

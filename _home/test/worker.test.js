@@ -160,3 +160,34 @@ test("a failed send answers with a generic error, not the cause", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.text()).includes("inbox@example.com"), false);
 });
+
+// --- the blog's contact form (cross-origin) ---
+
+const BLOG = "https://blog.abdyas.dev";
+
+test("the blog may send a message: preflight passes and the reply carries CORS headers", async () => {
+  const pre = await call("/api/contact", { method: "OPTIONS", origin: BLOG });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("access-control-allow-origin"), BLOG);
+  assert.equal(turnstileCalls.length, 0);
+  const res = await call("/api/contact", { origin: BLOG, body: { token: "ok", name: "Ann", email: "ann@example.com", message: "Hi" } });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), BLOG);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].text, /contact form on blog\.abdyas\.dev$/);
+});
+
+test("the blog may not reveal the email address", async () => {
+  const res = await call("/api/email", { origin: BLOG, body: { token: "ok" } });
+  assert.equal(res.status, 403);
+  assert.equal(res.headers.get("access-control-allow-origin"), null);
+  assert.equal(turnstileCalls.length, 0);
+});
+
+test("another site gets no CORS headers for the contact form and is refused", async () => {
+  const pre = await call("/api/contact", { method: "OPTIONS", origin: "https://evil.example.com" });
+  assert.equal(pre.headers.get("access-control-allow-origin"), null);
+  const res = await call("/api/contact", { origin: "https://evil.example.com", body: { token: "ok", name: "A", email: "a@b.co", message: "x" } });
+  assert.equal(res.status, 403);
+  assert.equal(sent.length, 0);
+});
