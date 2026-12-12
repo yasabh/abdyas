@@ -144,6 +144,33 @@ function ImageZoom() {
   )
 }
 
+// End of the post on phones and tablets, where the right panel is hidden.
+function PostEnd({ lyketId, previous, next }) {
+  return (
+    <Box
+      data-pagefind-ignore
+      sx={{
+        display: "none",
+        "@media (max-width: 1080px)": { display: "flex" },
+        flexDirection: "column",
+        gap: 3,
+        mt: 4,
+        pt: 3,
+        borderTop: 1,
+        borderColor: "divider",
+      }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", fontSize: "15px", "* > svg": { color: "action.active", fill: "currentColor" } }}>
+        <Claps id={lyketId} />
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          Clap if you liked it
+        </Typography>
+      </Box>
+      <MoreStories previous={previous} next={next} />
+    </Box>
+  )
+}
+
 export default function PostPage({ site, post, tags, previous, next, children }) {
   const [copied, setCopied] = React.useState(false)
   const [percent, setPercent] = React.useState(0)
@@ -279,6 +306,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
             </Box>
           </header>
           <div className="post-body">{children}</div>
+          {(previous || next || post.lyketId) && <PostEnd lyketId={post.lyketId} previous={previous} next={next} />}
         </Container>
         <ImageZoom />
       </article>
