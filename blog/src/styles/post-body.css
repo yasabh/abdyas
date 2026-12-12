@@ -7,6 +7,7 @@
   --post-disabled: #8a8984;
   --post-mark: #3b5bdb14;
   --post-divider: rgba(0, 0, 0, 0.12);
+  --post-serif: "Charis SIL", Charter, Georgia, serif;
 }
 /* body.dark-mode is set by the React layout; html.pre-dark covers the moment before it loads. */
 body.dark-mode,
@@ -27,7 +28,7 @@ html.pre-dark body:not(.light-mode) {
 .post-body p {
   margin: 1.25rem 0 0;
   color: var(--post-body);
-  font-family: Charter, serif;
+  font-family: var(--post-serif);
   font-weight: 400;
   font-size: 20px;
   line-height: 32px;
@@ -74,7 +75,7 @@ html.pre-dark body:not(.light-mode) {
   margin-top: 0.7em;
   margin-bottom: -0.46em;
   padding-left: 0.5rem;
-  font-family: Charter, serif;
+  font-family: var(--post-serif);
   font-size: 20px;
   line-height: 32px;
   letter-spacing: -0.003em;

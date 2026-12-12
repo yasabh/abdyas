@@ -66,7 +66,7 @@ export default function PostItem({ data, wide = false }) {
                 style={ClampTypography}
                 sx={{
                   display: "initial",
-                  fontFamily: "Charter",
+                  fontFamily: "var(--post-serif)",
                   marginBottom: "1rem",
                   color: "text.postBody",
                   "@media (max-width: 600px)": { display: "none !important" },
