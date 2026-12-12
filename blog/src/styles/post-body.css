@@ -131,3 +131,9 @@ img.cover {
   display: block;
   height: auto;
 }
+
+/* Long inline code (System.Net.Sockets.TCPClient) may break anywhere, so it never pushes the
+   page wider than a phone screen; code blocks keep their own sideways scroll. */
+.post-body :not(pre) > code {
+  overflow-wrap: anywhere;
+}
