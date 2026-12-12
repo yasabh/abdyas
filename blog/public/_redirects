@@ -1,0 +1,3 @@
+# Old post URLs -> new ones (Workers static assets read this file).
+/post/2026/how-i-taught-claude-code-to-work-my-way /post/2026/how-i-taught-claude-to-work-my-way/ 301
+/post/2026/how-i-taught-claude-code-to-work-my-way/* /post/2026/how-i-taught-claude-to-work-my-way/:splat 301
