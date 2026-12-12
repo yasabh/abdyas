@@ -50,8 +50,8 @@ function bioHtml(body) {
     .join("\n");
 }
 
-/** Newest {title, url} in the RSS feed, throws if offline, blog down or format changed. */
-async function latestPost() {
+/** Newest 3 {title, url, date} in the RSS feed, throws if offline, blog down or format changed. */
+async function latestPosts() {
   const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const text = (item, tag) => {
@@ -62,7 +62,7 @@ async function latestPost() {
     .map((i) => ({ title: text(i, "title"), url: text(i, "link"), date: Date.parse(text(i, "pubDate")) || 0 }))
     .filter((p) => p.title && p.url.startsWith(new URL(FEED_URL).origin + "/"));
   if (!posts.length) throw new Error("no posts found");
-  return posts.sort((a, b) => b.date - a.date)[0];
+  return posts.sort((a, b) => b.date - a.date).slice(0, 3);
 }
 
 const { fields, body } = parse(readFileSync(`${HOME}/content.md`, "utf8"));
@@ -77,12 +77,15 @@ const notHttps = URL_FIELDS.filter((f) => !fields.get(f).startsWith("https://"))
 if (notHttps.length) throw new Error(`content.md: ${notHttps.join(", ")} must start with https://`);
 if (!fields.get("url").endsWith("/")) throw new Error("content.md: url must end with /");
 
-const post = await latestPost();
-fields.set("blog_title", post.title).set("blog_url", post.url);
-// UTC, so the date matches the feed whatever the build machine's timezone.
-const postDate = new Date(post.date);
-fields.set("blog_datetime", postDate.toISOString().slice(0, 10));
-fields.set("blog_date", postDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
+// Latest posts as rows; dates in UTC so they match the feed whatever the build machine's timezone.
+const blogPosts = (await latestPosts()).map((p) => {
+  const d = new Date(p.date);
+  const day = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return `          <a class="bpost" href="${esc(p.url)}" title="${esc(p.title)}">
+            <span class="post"><span class="track">${esc(p.title)}</span></span>
+            <span class="meta"><time datetime="${d.toISOString().slice(0, 10)}">${day}</time></span>
+          </a>`;
+}).join("\n");
 
 /** schema.org Person for search engines; `<` escaped so the JSON can't close its <script>. */
 function personJson(f) {
@@ -94,7 +97,7 @@ function personJson(f) {
     description: f.get("description"),
     url: f.get("url"),
     image: `${f.get("url")}me.jpg`,
-    sameAs: [f.get("github"), new URL(f.get("blog_url")).origin + "/"],
+    sameAs: [f.get("github"), new URL(FEED_URL).origin + "/"],
   };
   return JSON.stringify(person).replace(/</g, "\\u003c");
 }
@@ -136,11 +139,12 @@ let html = readFileSync("template.html", "utf8")
   .replace("{{wordmark}}", wordmark)
   .replace("{{name_svg}}", nameSvg)
   .replace("{{bio}}", bioHtml(body))
+  .replace("{{blog_posts}}", blogPosts)
   .replace("{{person_json}}", personJson(fields));
 // "A | B" in the role shows as two lines, so a long role never breaks mid-phrase.
 html = html.replace("{{role}}", esc(fields.get("role")).replaceAll(" | ", "<br>"));
 html = html.replace("{{tags}}", fields.get("tag").split(/\s*(?:&|,)\s*/).filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join(""));
-for (const f of [...FIELDS, "blog_title", "blog_url", "blog_date", "blog_datetime"]) html = html.replaceAll(`{{${f}}}`, esc(fields.get(f)));
+for (const f of FIELDS) html = html.replaceAll(`{{${f}}}`, esc(fields.get(f)));
 if (html.includes("{{")) throw new Error("template.html: a {{placeholder}} has no value");
 
 // Local preview only: the real Turnstile site key refuses localhost.

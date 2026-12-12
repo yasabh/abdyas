@@ -65,12 +65,11 @@
           <div class="ts" id="tsEmail"></div>
           <a href="{{github}}" rel="me noopener" target="_blank">GitHub</a>
         </div>
-        <!-- Latest post from the blog's RSS feed (build.js); a long title slides to show its end. -->
-        <a class="fx d4 blogline" href="{{blog_url}}" title="{{blog_title}}">
+        <!-- Latest 3 posts from the blog's RSS feed (build.js); a long title slides to show its end. -->
+        <div class="fx d4 blogline">
           <span class="eyebrow">Latest on the blog</span>
-          <span class="post"><span class="track">{{blog_title}}</span></span>
-          <span class="meta"><em>Read</em><span aria-hidden="true">·</span><time datetime="{{blog_datetime}}">{{blog_date}}</time></span>
-        </a>
+{{blog_posts}}
+        </div>
       </section>
 
       <!-- Bio: generated from content.md by build.js -->
