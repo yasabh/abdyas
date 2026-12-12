@@ -39,9 +39,12 @@ const fullTitle = `${SITE.title} | ${title}`
     <script is:inline>
       // Pick the theme before first paint so the static post text is not flashed in the wrong colours.
       try {
+        // MUI keeps the choice in "mui-mode"; "dark-mode" is the older key (true/false), copied over once.
+        var m = localStorage.getItem("mui-mode")
         var s = localStorage.getItem("dark-mode")
-        var dark = s !== null ? JSON.parse(s) === true : matchMedia("(prefers-color-scheme: dark)").matches
-        document.documentElement.classList.add(dark ? "pre-dark" : "pre-light")
+        if (!m && s !== null) localStorage.setItem("mui-mode", (m = JSON.parse(s) === true ? "dark" : "light"))
+        var dark = m === "dark" || (m !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.classList.add(dark ? "pre-dark" : "pre-light", dark ? "mode-dark" : "mode-light")
       } catch (e) {}
     </script>
     <!-- Cloudflare Web Analytics: cookieless, no personal data -->

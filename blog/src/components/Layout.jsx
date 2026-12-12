@@ -1,7 +1,6 @@
 // Page frame shared by every page: theme, side panels, header, footer, bottom nav.
 import * as React from "react"
 
-import useDarkMode from "./useDarkMode"
 import BottomNav from "./BottomNav"
 import ContactDrawer from "./ContactDrawer"
 import PanelRight from "./PanelRight"
@@ -15,7 +14,7 @@ import CssBaseline from "@mui/material/CssBaseline"
 import Divider from "@mui/material/Divider"
 import IconButton from "@mui/material/IconButton"
 import Typography from "@mui/material/Typography"
-import { createTheme, responsiveFontSizes, ThemeProvider } from "@mui/material/styles"
+import { createTheme, responsiveFontSizes, ThemeProvider, useColorScheme } from "@mui/material/styles"
 
 
 const AUTHOR = "Abdyas"
@@ -52,56 +51,78 @@ function Logo() {
           <rect className="ab-cur" x="1188" y="-1195" width="460" height="1110" fill="#45454a" />
         </g>
       </svg>
-      <Box component="svg" viewBox="130 -1576 4560 2020" aria-hidden="true" sx={{ display: "block", height: "18px", width: "auto", "@media (max-width: 600px)": { height: "15px" } }}>
+      {/* the box keeps room for the "g" tail; moved down so the letters sit level with the mark */}
+      <Box component="svg" viewBox="130 -1576 4560 2020" aria-hidden="true" sx={{ display: "block", height: "18px", width: "auto", transform: "translateY(10.5%)", "@media (max-width: 600px)": { height: "15px" } }}>
         <path fill="currentColor" d={BLOG_WORDMARK_D} />
       </Box>
     </Box>
   )
 }
 
-function makeTheme(mode) {
-  return responsiveFontSizes(
-    createTheme({
-      palette: {
-        mode,
-        ...(mode === "light"
-          ? {
-              primary: { main: "#3b5bdb", light: "#3b5bdb14" },
-              action: { selected: "#e6ebf5", hover: "rgba(28,28,26,0.04)" },
-              text: { primary: "#1c1c1a", postBody: "#2b2b28", secondary: "#5f5e5a", disabled: "#8a8984" },
-              background: { default: "#f5f7fb", alt: "#eaeef6", paper: "#ffffff", appBar: "rgba(245,247,251,0.85)" },
-              divider: "#dde3ee",
-            }
-          : {
-              primary: { main: "#E9DAAC", light: "#E9DAAC20" },
-              text: { primary: "#f5f5f7", postBody: "#C1C1C6", secondary: "#A1A1A6", disabled: "#86868b" },
-              background: {
-                default: "#0d0f0b",
-                alt: "#14170f",
-                paper: "#14170f",
-                appBar: "rgba(13,15,11,0.84)",
-              },
-              divider: "#2a2e23",
-            }),
-      },
-    })
+const PALETTE = {
+  light: {
+    primary: { main: "#3b5bdb", light: "#3b5bdb14" },
+    action: { selected: "#e6ebf5", hover: "rgba(28,28,26,0.04)" },
+    text: { primary: "#1c1c1a", postBody: "#2b2b28", secondary: "#5f5e5a", disabled: "#8a8984" },
+    background: { default: "#f5f7fb", alt: "#eaeef6", paper: "#ffffff", appBar: "rgba(245,247,251,0.85)" },
+    divider: "#dde3ee",
+  },
+  dark: {
+    primary: { main: "#E9DAAC", light: "#E9DAAC20" },
+    text: { primary: "#f5f5f7", postBody: "#C1C1C6", secondary: "#A1A1A6", disabled: "#86868b" },
+    background: { default: "#0d0f0b", alt: "#14170f", paper: "#14170f", appBar: "rgba(13,15,11,0.84)" },
+    divider: "#2a2e23",
+  },
+}
+
+// Both themes ship as CSS variables, switched by a class on <html> (mode-light / mode-dark)
+// that the inline script in Base.astro sets before first paint: no light flash on dark pages.
+const theme = responsiveFontSizes(
+  createTheme({
+    cssVariables: { colorSchemeSelector: ".mode-%s" },
+    colorSchemes: { light: { palette: PALETTE.light }, dark: { palette: PALETTE.dark } },
+  })
+)
+
+// The server render cannot know the theme, so both icons are drawn and CSS shows one.
+const showFor = { "& .for-dark": { display: "none" }, ".mode-dark & .for-dark": { display: "block" }, ".mode-dark & .for-light": { display: "none" } }
+
+/** The resolved theme and a toggle; also keeps the old body classes and storage key in step. */
+function useMode() {
+  const { mode, systemMode, setMode } = useColorScheme()
+  const resolved = mode === "system" ? systemMode : mode // undefined until mounted
+  React.useEffect(() => {
+    if (!resolved) return
+    const dark = resolved === "dark"
+    document.body.classList.toggle("dark-mode", dark)
+    document.body.classList.toggle("light-mode", !dark)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PALETTE[resolved].background.default)
+  }, [resolved])
+  const toggle = React.useCallback(() => {
+    const next = resolved === "dark" ? "light" : "dark"
+    setMode(next)
+    try {
+      localStorage.setItem("dark-mode", JSON.stringify(next === "dark")) // the key older pages read
+    } catch {}
+  }, [resolved, setMode])
+  return { toggle }
+}
+
+export default function Layout(props) {
+  return (
+    <ThemeProvider theme={theme} modeStorageKey="mui-mode">
+      <CssBaseline />
+      <LayoutBody {...props} />
+    </ThemeProvider>
   )
 }
 
-export default function Layout({ isRootPath = false, title, site, extraDrawerContent, extraFooterContent, children }) {
-  const darkModeHook = useDarkMode()
-  const mode = darkModeHook.value === false ? "light" : "dark"
-  const theme = React.useMemo(() => makeTheme(mode), [mode])
+function LayoutBody({ isRootPath = false, title, site, extraDrawerContent, extraFooterContent, children }) {
+  const { toggle } = useMode()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
 
-  React.useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.palette.background.default)
-  }, [theme])
-
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
       <Box sx={{ display: "block" }}>
         <Box
           component="header"
@@ -127,12 +148,9 @@ export default function Layout({ isRootPath = false, title, site, extraDrawerCon
               <Button size="small" onClick={() => setContactOpen(true)} sx={{ ...headerButton, mr: 0.5 }}>
                 Contact
               </Button>
-              <IconButton onClick={darkModeHook.toggle} title="Change theme" aria-label="Change theme" sx={iconButton}>
-                {mode === "dark" ? (
-                  <svg {...ICON}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-                ) : (
-                  <svg {...ICON}><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
-                )}
+              <IconButton onClick={toggle} title="Change theme" aria-label="Change theme" sx={{ ...iconButton, ...showFor }}>
+                <svg {...ICON} className="for-dark"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                <svg {...ICON} className="for-light"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
               </IconButton>
             </Box>
             <Button variant="outlined" size="small" onClick={() => setSearchOpen(true)} sx={searchButton}>
@@ -197,7 +215,7 @@ export default function Layout({ isRootPath = false, title, site, extraDrawerCon
                     mt: "2.5rem",
                     pb: "2rem",
                     // the footer colour runs on to the left edge of the window
-                    boxShadow: `0 0 0 100vmax ${theme.palette.background.alt}`,
+                    boxShadow: `0 0 0 100vmax ${theme.vars.palette.background.alt}`,
                     clipPath: "inset(0 0 0 -100vmax)",
                   })}
                 >
@@ -245,8 +263,7 @@ export default function Layout({ isRootPath = false, title, site, extraDrawerCon
             <PanelRight site={site} extraDrawerContent={extraDrawerContent} />
           </Box>
         </Box>
-        <BottomNav isRootPath={isRootPath} darkModeHook={darkModeHook} />
+        <BottomNav isRootPath={isRootPath} onToggleTheme={toggle} showFor={showFor} />
       </Box>
-    </ThemeProvider>
   )
 }

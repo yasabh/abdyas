@@ -23,7 +23,7 @@ function HideOnScroll({ children }) {
   )
 }
 
-export default function BottomNav({ isRootPath, darkModeHook }) {
+export default function BottomNav({ isRootPath, onToggleTheme, showFor }) {
   const [contactOpen, setContactOpen] = React.useState(false)
   const toggleDrawer = open => event => {
     if (event.type === "keydown" && (event.key === "Tab" || event.key === "Shift")) return
@@ -55,8 +55,14 @@ export default function BottomNav({ isRootPath, darkModeHook }) {
           <ContactDrawer open={contactOpen} onClose={toggleDrawer(false)} />
           <BottomNavigationAction
             label="Theme"
-            onClick={darkModeHook.toggle}
-            icon={darkModeHook.value === true ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+            onClick={onToggleTheme}
+            sx={showFor}
+            icon={
+              <>
+                <LightModeOutlinedIcon className="for-dark" />
+                <DarkModeOutlinedIcon className="for-light" />
+              </>
+            }
           />
         </BottomNavigation>
       </Paper>
