@@ -143,6 +143,9 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
           <Box sx={{ maxWidth: "1134px", mx: "auto", px: "1.5rem", height: "56px", display: "flex", alignItems: "center", gap: 1 }}>
             <Logo />
             <Box sx={{ display: "flex", gap: "2px", alignItems: "center", "@media (max-width: 1080px)": { display: "none" } }}>
+              <Button size="small" href="https://abdyas.dev/" sx={headerButton}>
+                About
+              </Button>
               <Button size="small" href="/" sx={{ ...headerButton, ...(active === "stories" ? headerActive : {}) }}>
                 Stories
               </Button>
