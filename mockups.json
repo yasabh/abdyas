@@ -1,5 +1,5 @@
 {
-  "_how": "Canvas mockups from the real builds: build first (blog: npx astro build --outDir .astro/preview-dist && npx pagefind --site .astro/preview-dist; home: cd _home && node build.js), then python3 /mnt/e/Projects/agenthub/browser/capture.py mockups.json [file.html ...]. hai setup/unlock are not built yet: their mockups are hand-made.",
+  "_how": "Canvas mockups from the real builds: build first (blog: npx astro build --outDir .astro/preview-dist && npx pagefind --site .astro/preview-dist; home: cd _home && node build.js), then python3 /mnt/e/Projects/agenthub/tools/browser/capture.py mockups.json [file.html ...]. hai setup/unlock are not built yet: their mockups are hand-made.",
   "note": "the abdyas builds (blog .astro/preview-dist, _home/public, hai/public with sample data)",
   "color_scheme": "dark",
   "viewport": [1440, 900],
