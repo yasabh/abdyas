@@ -27,6 +27,9 @@ cd blog && npm run preview          # serve blog/dist locally
 
 ## Rules
 
+- Personal repo: no office team rules (no PR flow, push to `main`); commit with the
+  repo-local `abdyas` identity, never the global one; no employer names, internal hosts
+  or the owner's real name in repo docs.
 - Page copy (bio, headings, labels) is the owner's own words: never rewrite it; add new
   text only when asked, and say which.
 - Content (home text, photo, posts) lives in `content/`, a git-ignored clone of the private
@@ -41,6 +44,10 @@ cd blog && npm run preview          # serve blog/dist locally
   (cookieless). Anything else only with a consent banner.
 - Style follows skillbook `code-standard` (tokens from `lib/ui.css`, style by class).
   Known exception: the text fade-in on load, requested by the owner.
+- A changed post or page URL gets a 301 in `blog/public/_redirects` in the same commit
+  (two lines: the bare path, and `/*` → `:splat`).
+- Writing a post: first read the style guide (Claude memory `blog-writing-style`), the home
+  text and the existing posts; after each revision round, add the owner's word changes there.
 
 ## Learned the hard way
 
@@ -50,6 +57,9 @@ cd blog && npm run preview          # serve blog/dist locally
 - `withBusy()` replaces a button's whole content: keep icons outside the button.
 - The worker runs only for `/api/*`: page headers go in `_home/public/_headers`, and
   www → apex is a Cloudflare Redirect Rule, not code.
+- Turnstile never yields a token in the agenthub headless browser: test forms in a real browser.
+- The reverse-shell/Defender post trips Opus 5.5's cyber safeguard whatever the prompt says:
+  work on it with Opus 4.8.
 
 ## Ask before
 
