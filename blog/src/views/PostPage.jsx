@@ -16,7 +16,7 @@ import Stack from "@mui/material/Stack"
 import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 
-import LinkIcon from "@mui/icons-material/Link"
+import ShareIcon from "@mui/icons-material/Share"
 
 const LYKET_KEY = import.meta.env.PUBLIC_LYKET_API_KEY
 
@@ -35,15 +35,14 @@ function PostTags({ tags }) {
   )
 }
 
-function MoreStories({ previous, next }) {
+function MoreStories({ more }) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <Typography variant="h3" sx={panelHeading}>
         More stories
       </Typography>
       <Stack spacing={2}>
-        {[next, previous].map(item => {
-          if (!item) return null
+        {more.map(item => {
           return (
             <Box
               key={item.slug}
@@ -144,9 +143,38 @@ function ImageZoom() {
   )
 }
 
-// End of the post: claps on every size; More stories only on phones and tablets,
+// The OS share sheet where the browser has one (phones, macOS, Windows); else copy the link.
+function ShareButton({ title }) {
+  const [copied, setCopied] = React.useState(false)
+  const share = () => {
+    if (navigator.share) {
+      navigator.share({ title, url: window.location.href }).catch(() => {}) // closed without sharing
+      return
+    }
+    setCopied(true)
+    navigator.clipboard.writeText(window.location.href)
+    setTimeout(() => setCopied(false), 700)
+  }
+  return (
+    <Tooltip
+      PopperProps={{ disablePortal: true }}
+      open={copied}
+      disableFocusListener
+      disableHoverListener
+      disableTouchListener
+      arrow
+      title="Copied link"
+    >
+      <IconButton onClick={share}>
+        <ShareIcon />
+      </IconButton>
+    </Tooltip>
+  )
+}
+
+// End of the post: share and claps on every size; More stories only on phones and tablets,
 // where the right panel (which shows it on desktop) is hidden.
-function PostEnd({ lyketId, previous, next }) {
+function PostEnd({ title, lyketId, more }) {
   return (
     <Box
       data-pagefind-ignore
@@ -160,28 +188,22 @@ function PostEnd({ lyketId, previous, next }) {
         borderColor: "divider",
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", fontSize: "15px", "* > svg": { color: "action.active", fill: "currentColor" } }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", fontSize: "15px", "* > svg": { color: "action.active", fill: "currentColor" }, "* > button": { verticalAlign: "top" } }}>
+        <ShareButton title={title} />
         <Claps id={lyketId} />
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
           Clap if you liked it
         </Typography>
       </Box>
       <Box sx={{ display: "none", "@media (max-width: 1080px)": { display: "block" } }}>
-        <MoreStories previous={previous} next={next} />
+        <MoreStories more={more} />
       </Box>
     </Box>
   )
 }
 
-export default function PostPage({ site, post, tags, previous, next, children }) {
-  const [copied, setCopied] = React.useState(false)
+export default function PostPage({ site, post, tags, more, children }) {
   const [percent, setPercent] = React.useState(0)
-
-  const copyLink = () => {
-    setCopied(true)
-    navigator.clipboard.writeText(window.location.href)
-    setTimeout(() => setCopied(false), 700)
-  }
 
   React.useEffect(() => {
     const onScroll = () => {
@@ -201,7 +223,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
       extraDrawerContent={
         <>
           <PostTags tags={tags} />
-          <MoreStories previous={previous} next={next} />
+          <MoreStories more={more} />
         </>
       }
     >
@@ -236,19 +258,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
                 </Stack>
               </Box>
               <Stack direction="row" spacing={0.5} alignItems="center">
-                <Tooltip
-                  PopperProps={{ disablePortal: true }}
-                  open={copied}
-                  disableFocusListener
-                  disableHoverListener
-                  disableTouchListener
-                  arrow
-                  title="Copied link"
-                >
-                  <IconButton onClick={copyLink}>
-                    <LinkIcon sx={{ transform: "rotate(-45deg)" }} />
-                  </IconButton>
-                </Tooltip>
+                <ShareButton title={post.title} />
                 <Box
                   sx={{
                     fontSize: "15px",
@@ -257,6 +267,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
                     "* > button": {
                       width: "40px !important",
                       height: "40px !important",
+                      verticalAlign: "top", // inline-block on the baseline added 6px below: clap sat higher than share
                       backgroundColor: "none",
                       transition: "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms",
                       "&:hover": { backgroundColor: "action.hover", opacity: "initial" },
@@ -308,7 +319,7 @@ export default function PostPage({ site, post, tags, previous, next, children })
             </Box>
           </header>
           <div className="post-body">{children}</div>
-          {(previous || next || post.lyketId) && <PostEnd lyketId={post.lyketId} previous={previous} next={next} />}
+          <PostEnd title={post.title} lyketId={post.lyketId} more={more} />
         </Container>
         <ImageZoom />
       </article>

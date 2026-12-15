@@ -7,14 +7,16 @@ import { SITE, card, getPosts, getSiteData, tagPath } from "../../lib/posts.js"
 
 export async function getStaticPaths() {
   const posts = await getPosts()
-  // Same neighbours as Gatsby: posts sorted newest first, "previous" is the older one.
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, previous: posts[i + 1] ?? null, next: posts[i - 1] ?? null },
-  }))
+  // More stories: always 3 (fewer only if the blog has fewer posts). First the newer and
+  // the older neighbour (posts are sorted newest first), then the newest other posts.
+  return posts.map((post, i) => {
+    const neighbours = [posts[i - 1], posts[i + 1]].filter(Boolean)
+    const rest = posts.filter(p => p !== post && !neighbours.includes(p))
+    return { params: { slug: post.id }, props: { post, more: [...neighbours, ...rest].slice(0, 3) } }
+  })
 }
 
-const { post, previous, next } = Astro.props
+const { post, more } = Astro.props
 const { Content } = await render(post.entry)
 const cover = await getImage({ src: post.entry.data.featuredImage, width: 1384 })
 const site = await getSiteData()
@@ -38,8 +40,7 @@ const date = post.date.toLocaleDateString("en-US", { timeZone: "UTC" }) // 11/20
       imageHeight: post.entry.data.featuredImage.height,
     }}
     tags={post.tags.map(name => ({ name, path: tagPath(name) }))}
-    previous={previous && neighbour(previous)}
-    next={next && neighbour(next)}
+    more={more.map(neighbour)}
   >
     <span data-pagefind-meta={`title:${post.title}`} hidden></span>
     <span data-pagefind-meta={`date:${date}`} hidden></span>
