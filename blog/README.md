@@ -72,16 +72,20 @@ npm run dev:api    # after a build: local D1 + Worker on http://localhost:8787 (
 (Turnstile's always-pass test secret), `CONTACT_EMAIL` and `DEV_EMAIL` (any address;
 `DEV_EMAIL` skips Access on localhost only). Mail is only simulated locally.
 
-One-time Cloudflare setup for the API (each step changes the live account):
+One-time Cloudflare setup for the API, done 2026-12-15 (each step changes the live account):
 1. `npx wrangler d1 create abdyas-blog`, put its id in `wrangler.jsonc`, then
    `npx wrangler d1 migrations apply DB --remote`.
-2. `npx wrangler secret put` for `TURNSTILE_SECRET` (same as the home Worker),
-   `CONTACT_EMAIL`, `OWNER_EMAIL`, `ACCESS_TEAM`, `ACCESS_AUD`.
-3. Zero Trust: an Access application for `blog.abdyas.dev/admin` and
-   `blog.abdyas.dev/api/admin`, allowing only the owner's email; its AUD tag is `ACCESS_AUD`.
-4. The `send_email` binding needs Email Routing on abdyas.dev with `CONTACT_EMAIL` as a
-   verified destination (already true for the home Worker's contact form). UNVERIFIED for
-   this Worker until the first deploy.
+2. `npx wrangler secret put` (run in `blog/`) for `TURNSTILE_SECRET` (same as the home
+   Worker), `CONTACT_EMAIL`, `OWNER_EMAIL`, `ACCESS_TEAM`, `ACCESS_AUD`.
+3. Zero Trust: an Access application (public hostnames, not the Worker itself, which would
+   lock the whole blog) for `blog.abdyas.dev/admin` and `blog.abdyas.dev/api/admin`,
+   allowing only the owner's email. `ACCESS_AUD` is its AUD tag (Additional settings);
+   `ACCESS_TEAM` is the team domain's first part (`<team>.cloudflareaccess.com`, made up by
+   Cloudflare at onboarding, not a name of your choice; a wrong one lets you log in but
+   every admin call fails).
+4. The `send_email` binding uses Email Routing on abdyas.dev with `CONTACT_EMAIL` as a
+   verified destination (set up for the home Worker's contact form). Verified 2026-12-15:
+   a test response mailed the owner.
 
 Deploy: push to `main`. Workers Builds (root `blog`, build `npm run build`, deploy
 `npx wrangler deploy`) publishes `dist/` to blog.abdyas.dev. Node version: `.nvmrc`;
