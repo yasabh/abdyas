@@ -13,6 +13,7 @@ import Container from "@mui/material/Container"
 import CssBaseline from "@mui/material/CssBaseline"
 import Divider from "@mui/material/Divider"
 import IconButton from "@mui/material/IconButton"
+import Link from "@mui/material/Link"
 import Snackbar from "@mui/material/Snackbar"
 import Typography from "@mui/material/Typography"
 import { createTheme, responsiveFontSizes, ThemeProvider, useColorScheme } from "@mui/material/styles"
@@ -270,6 +271,10 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
                           {" Abdyas"}
                         </Box>
                       </Typography>
+                      {/* the policy covers every subdomain; it lives on the home site */}
+                      <Link href="https://abdyas.dev/privacy" variant="body2" color="inherit" underline="hover">
+                        Privacy
+                      </Link>
                     </Box>
                   </Container>
                 </Container>
