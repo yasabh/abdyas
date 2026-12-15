@@ -1,36 +1,36 @@
-// Page frame shared by every page: theme, side panels, header, footer, bottom nav.
+// Page frame shared by every page (approved mockups abdyas.redesign-*.html): theme, top bar,
+// three columns on wide screens (newsletter | content | search, topics, GitHub), footer line,
+// bottom nav. Its classes live in src/styles/frame.css.
 import * as React from "react"
 
 import BottomNav from "./BottomNav"
 import ContactDrawer from "./ContactDrawer"
-import PanelRight from "./PanelRight"
 import SearchDialog from "./SearchDialog"
+import Socials from "./Socials"
 
-import Avatar from "@mui/material/Avatar"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
-import Container from "@mui/material/Container"
 import CssBaseline from "@mui/material/CssBaseline"
-import Divider from "@mui/material/Divider"
 import IconButton from "@mui/material/IconButton"
-import Link from "@mui/material/Link"
 import Snackbar from "@mui/material/Snackbar"
-import Typography from "@mui/material/Typography"
 import { createTheme, responsiveFontSizes, ThemeProvider, useColorScheme } from "@mui/material/styles"
 
-
-const AUTHOR = "Abdyas"
 
 // Icon buttons in the top bar, drawn like gatekeeper's: 36px, no border, 17px line icons.
 const ICON = { viewBox: "0 0 24 24", width: 17, height: 17, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true }
 const iconButton = { width: 36, height: 36, borderRadius: "10px", color: "text.secondary", "&:hover": { color: "primary.main", backgroundColor: "transparent" } }
-const headerButton = { color: "text.secondary", textTransform: "none", fontWeight: 400, minWidth: 0, px: 1.25, borderRadius: "999px" }
+// Keyboard focus is an outline, not a fill, so it never looks like the current-page pill.
+const focusRing = {
+  "&.Mui-focusVisible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: "2px" },
+  "&.Mui-focusVisible .MuiTouchRipple-root": { display: "none" },
+}
+const headerButton = { color: "text.secondary", textTransform: "none", fontWeight: 400, minWidth: 0, px: 1.25, borderRadius: "999px", ...focusRing }
 // The page you are on: same pill shape, filled, so it reads as "you are here".
 const headerActive = { color: "text.primary", bgcolor: "action.selected", "&:hover": { bgcolor: "action.selected" } }
-// phone and tablet: Search sits in the top bar (the bottom nav has Home, Contact, Theme)
+// phone and tablet: Search sits in the top bar (wide screens have it in the right rail)
 const searchButton = {
   display: "none",
-  "@media (max-width: 1080px)": { display: "inline-flex" },
+  "@media (max-width: 1180px)": { display: "inline-flex" },
   color: "text.secondary",
   textTransform: "none",
   fontWeight: 500,
@@ -38,7 +38,10 @@ const searchButton = {
   borderColor: "divider",
   px: 1.25,
   gap: 0.75,
-  "&:hover": { color: "text.primary", borderColor: "text.disabled" },
+  // the response fields' fill, a shade darker than the page (as frame.css button.c-search)
+  bgcolor: "rgba(0, 0, 0, 0.03)",
+  "&:hover": { color: "text.primary", borderColor: "text.disabled", bgcolor: "rgba(0, 0, 0, 0.03)" },
+  ".mode-dark &, .mode-dark &:hover": { bgcolor: "rgba(0, 0, 0, 0.15)" },
 }
 
 // Site mark and name, the same as the home page header (logo.svg, wordmark in DejaVu Sans Mono Bold).
@@ -64,12 +67,13 @@ function Logo() {
 }
 
 const PALETTE = {
+  // light: a deeper page (#EDF0F6) so panels and lines stand out, as in the -light mockups
   light: {
     primary: { main: "#3b5bdb", light: "#3b5bdb14" },
-    action: { selected: "#e6ebf5", hover: "rgba(28,28,26,0.04)" },
+    action: { selected: "#dfe5f1", hover: "rgba(28,28,26,0.04)" },
     text: { primary: "#1c1c1a", postBody: "#2b2b28", secondary: "#5f5e5a", disabled: "#8a8984" },
-    background: { default: "#f5f7fb", alt: "#eaeef6", paper: "#ffffff", appBar: "rgba(245,247,251,0.85)" },
-    divider: "#dde3ee",
+    background: { default: "#edf0f6", alt: "#e2e7f0", paper: "#f8f9fc", appBar: "rgba(237,240,246,0.85)" },
+    divider: "#d3dae6",
   },
   dark: {
     primary: { main: "#E9DAAC", light: "#E9DAAC20" },
@@ -128,11 +132,37 @@ export default function Layout(props) {
   )
 }
 
-function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", title, site, extraDrawerContent, extraFooterContent, children }) {
+/** Up to 16 topics for the right rail: most posts first, then A to Z. */
+const topTopics = tags => [...tags].sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1)).slice(0, 16)
+
+/**
+ * `topics`: the right rail's topic chips (default: the site's top 16; null: no topics block).
+ * `ownTopics`: they belong to this page (a post's topics): no "All topics" link.
+ */
+function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", site, topics, ownTopics = false, children }) {
   const { toggle } = useMode()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
   const [notice, setNotice] = React.useState("") // a short note, e.g. for a feature still being built
+  const railTopics = topics === undefined ? topTopics(site.tags) : topics
+
+  // the shortcut hint, drawn as keys: ⌘ K on Apple systems, Ctrl K elsewhere (known only in the browser)
+  const [modifierKey, setModifierKey] = React.useState("⌘")
+  React.useEffect(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModifierKey("Ctrl")
+  }, [])
+
+  React.useEffect(() => {
+    // open search with command+k, or ctrl+k on Windows and Linux
+    const onKey = event => {
+      if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault() // Ctrl+K is the browser's own search box otherwise
+        setSearchOpen(true)
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [])
 
   return (
       <Box sx={{ display: "block" }}>
@@ -176,113 +206,56 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
             <SearchDialog open={searchOpen} handleClose={() => setSearchOpen(false)} tags={site.tags} />
           </Box>
         </Box>
-        <Box sx={{ display: "block", margin: "auto", maxWidth: "1134px" }}>
-          <Box sx={{ display: "flex" }} data-is-root-path={isRootPath}>
-            <Box sx={{ display: "flex", flexDirection: "column", minHeight: "calc(100vh - 57px)", minWidth: 0, flex: "1 1 auto" }}>
-              <Container
-                disableGutters
-                maxWidth="string"
-                sx={{
-                  maxWidth: "692px",
-                  py: "1.25rem",
-                  // the home page name is already in the top bar on desktop
-                  ...(isRootPath ? { display: "none" } : {}),
-                  "@media (max-width: 600px)": { py: "0.75rem", px: "1.5rem" },
-                }}
-              >
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <Box sx={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                    {isRootPath && (
-                      <Avatar
-                        alt={AUTHOR}
-                        sx={{
-                          width: 48,
-                          height: 48,
-                          backgroundColor: "divider",
-                          "@media (min-width: 1080px)": { display: "none" },
-                          "@media (max-width: 600px)": { width: 40, height: 40 },
-                        }}
-                      >
-                        AY
-                      </Avatar>
+        <div className="c-page">
+          <div className="c-grid">
+            <main className="nw">{children}</main>
+            <aside className="c-right">
+              <button type="button" className="c-search" onClick={() => setSearchOpen(true)}>
+                <span>Search</span>
+                <span>
+                  <kbd>{modifierKey}</kbd>+<kbd>K</kbd>
+                </span>
+              </button>
+              <Socials />
+              {railTopics && (
+                <div className="c-topics">
+                  <h3>Topics</h3>
+                  <div className="tw">
+                    {railTopics.map(tag => (
+                      <a key={tag.name} className="nw-c" href={tag.path}>
+                        {tag.name}
+                      </a>
+                    ))}
+                    {!ownTopics && ( // a post lists only its own topics (owner)
+                      <a className="nw-all" href="/tags">
+                        All topics
+                      </a>
                     )}
-                    <Typography
-                      variant="h4"
-                      sx={{
-                        lineHeight: "40px",
-                        fontWeight: "700",
-                        "& > a": { color: "text.primary", textDecoration: "none" },
-                        "@media (max-width: 600px)": { fontSize: "22px" },
-                      }}
-                    >
-                      <a href="/">{title}</a>
-                    </Typography>
-                  </Box>
-                </Box>
-              </Container>
-              <main style={{ flex: "1 0 auto" }}>{children}</main>
-              <footer>
-                <Container
-                  disableGutters
-                  sx={theme => ({
-                    backgroundColor: "background.alt",
-                    py: "2rem",
-                    mt: "2.5rem",
-                    pb: "2rem",
-                    // the footer colour runs on to the left edge of the window
-                    boxShadow: `0 0 0 100vmax ${theme.vars.palette.background.alt}`,
-                    clipPath: "inset(0 0 0 -100vmax)",
-                  })}
-                >
-                  <Container
-                    disableGutters
-                    maxWidth="string"
-                    sx={{ maxWidth: "692px", "@media (max-width: 600px)": { px: "1.5rem" } }}
-                  >
-                    <Box>
-                      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
-                        <Typography
-                          variant="h6"
-                          sx={{ color: "text.primary", letterSpacing: 0, fontWeight: "500", lineHeight: "20px" }}
-                        >
-                          Get more stories
-                        </Typography>
-                        <Button
-                          variant="outlined"
-                          color="primary"
-                          size="small"
-                          sx={{ borderRadius: "2rem", textTransform: "none", fontWeight: 400 }}
-                          onClick={() => setNotice("Newsletter is in development.")}
-                        >
-                          Get Newsletter
-                        </Button>
-                      </Box>
-                      <Typography variant="body2" sx={{ maxWidth: "330px", color: "text.disabled" }}>
-                        Hey, enjoying the content? Subscribe to my newsletter for new posts and updates. P.S. No spam,
-                        unsubscribe anytime.
-                      </Typography>
-                    </Box>
-                    {extraFooterContent}
-                    <Divider sx={{ my: "1.25rem" }} />
-                    <Box sx={{ display: "flex", justifyContent: "space-between", color: "text.disabled" }}>
-                      <Typography variant="body2">
-                        ©{new Date().getFullYear()}
-                        <Box component="span" sx={{ display: "inline", "@media (max-width: 600px)": { display: "none" } }}>
-                          {" Abdyas"}
-                        </Box>
-                      </Typography>
-                      {/* the policy covers every subdomain; it lives on the home site */}
-                      <Link href="https://abdyas.dev/privacy" variant="body2" color="inherit" underline="hover">
-                        Privacy
-                      </Link>
-                    </Box>
-                  </Container>
-                </Container>
-              </footer>
-            </Box>
-            <PanelRight site={site} extraDrawerContent={extraDrawerContent} />
-          </Box>
-        </Box>
+                  </div>
+                </div>
+              )}
+            </aside>
+            <aside className="c-left">
+              <div className="nw-news">
+                <h6>Enjoying the content?</h6>
+                <p>Get a push notification when a new post is out. You can turn it off anytime.</p>
+                <button type="button" className="nw-c nw-f" onClick={() => setNotice("Newsletter is in development.")}>
+                  Get Newsletter
+                </button>
+              </div>
+            </aside>
+          </div>
+          <footer className="c-foot">
+            <div>
+              <span>©{new Date().getFullYear()} Abdyas</span>
+              <span className="c-sep" aria-hidden="true">
+                |
+              </span>
+              {/* the policy covers every subdomain; it lives on the home site */}
+              <a href="https://abdyas.dev/privacy">Privacy</a>
+            </div>
+          </footer>
+        </div>
         <BottomNav isRootPath={isRootPath} onToggleTheme={toggle} showFor={showFor} />
         <Snackbar
           open={Boolean(notice)}

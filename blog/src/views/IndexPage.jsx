@@ -1,38 +1,17 @@
-
 import Layout from "../components/Layout"
-import PostItem from "../components/PostItem"
-import TagsPanel from "../components/TagsPanel"
+import { ChipRow, PostSection, usePostCounts } from "../components/PostItem"
 
-import Container from "@mui/material/Container"
-import Divider from "@mui/material/Divider"
-import Grid from "@mui/material/Grid"
+import PushPinIcon from "@mui/icons-material/PushPin"
+import ScheduleIcon from "@mui/icons-material/Schedule"
 
 export default function IndexPage({ site, posts }) {
+  const countsOf = usePostCounts(posts)
+  const pinned = new Set(site.pinned.map(p => p.slug))
   return (
-    <Layout isRootPath title="blog.abdyas.dev" site={site}>
-      <Container
-        maxWidth="string"
-        disableGutters
-        sx={{
-          maxWidth: "692px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "1.25rem",
-          "@media (max-width: 600px)": { gap: "1rem", px: "1.5rem" },
-        }}
-      >
-        <TagsPanel tags={site.tags} />
-        <div role="tabpanel" id="simple-tabpanel-0" aria-labelledby="simple-tab-0">
-          <Grid container sx={{ gap: "1.25rem", "@media (max-width: 600px)": { gap: "1rem" } }}>
-            {posts.map(post => (
-              <Grid item xs={12} key={post.slug} sx={{ width: "100%", "&:last-child": { "& > hr": { display: "none" } } }}>
-                <PostItem data={post} />
-                <Divider sx={{ pt: 2.5, "@media (max-width: 600px)": { pt: "1rem" } }} />
-              </Grid>
-            ))}
-          </Grid>
-        </div>
-      </Container>
+    <Layout isRootPath site={site}>
+      <ChipRow tags={site.tags} />
+      <PostSection heading="Pinned" Icon={PushPinIcon} posts={site.pinned} countsOf={countsOf} />
+      <PostSection heading="Latest" Icon={ScheduleIcon} posts={posts.filter(p => !pinned.has(p.slug))} countsOf={countsOf} />
     </Layout>
   )
 }

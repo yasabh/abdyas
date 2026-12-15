@@ -454,6 +454,7 @@
  .gatsby-highlight pre[class*="language-"].line-numbers {
      padding: 0;
      padding-left: 2.8em;
+     margin: 0; /* the box's 1rem is the only gap, so top and bottom match the left (owner) */
      overflow: initial;
  }
 

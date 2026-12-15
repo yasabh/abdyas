@@ -162,8 +162,8 @@ export default function AdminPage({ site, titles }) {
   const { lists, error, act } = useModeration()
   const shown = lists ? nest(lists[tab].map(r => ({ ...r, status: tab }))) : []
   return (
-    <Layout title={""} site={site}>
-      <Box sx={{ maxWidth: "692px", mx: "auto", py: 2.5, "@media (max-width: 600px)": { px: "1.5rem" } }}>
+    <Layout site={site}>
+      <Box>
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, flexWrap: "wrap", mb: 1 }}>
           <Typography variant="h1" sx={{ fontSize: "24px !important", fontWeight: 700, lineHeight: "32px" }}>
             Responses

@@ -9,19 +9,21 @@ MUI React components.
 
 - Posts: `content/blog/posts/<year>/<slug>/index.mdx` (repo root; private `abdyas-content` repo, sample in `content.example/`) with their images beside them.
   URL: `/post/<year>/<slug>/`. Frontmatter: `title`, `description`, `date`, `category`,
-  `tags`, `featuredImage`, `pinned` (schema in `src/content.config.js`).
+  `tags`, `featuredImage`, `pinned`, and an optional square `thumbnail` for the lists (else the
+  cover's centre is cropped; schema in `src/content.config.js`).
 - Each page is Astro HTML plus one React island (`src/views/*.jsx`, `client:load`) for the
   MUI layout. The post text is static HTML passed into that island; its styles are in
-  `src/styles/post-body.css`.
+  `src/styles/post-body.css`. The page frame and lists (three columns from 1181px: newsletter,
+  content, search/topics/GitHub; one column below) are plain classes in `src/styles/frame.css`.
 - Markdown plugins in `src/lib/`: Prism highlighting with line numbers, image captions,
   links in a new tab, and the 140-character excerpt used by post cards and RSS.
 - Every post gets these without extra work: text in self-hosted Charis SIL (the free Charter
   design, so Windows and Android match Mac); an image alone in a paragraph becomes a figure
   whose alt text is the caption (write the alt as the caption) and opens full size on tap;
-  the post ends with Share, Claps and Responses, plus More stories on phones and tablets (the right
-  panel is hidden there).
+  the post ends with Claps, Share, Responses and three More stories.
 - Responses and reads (API in `worker/index.js`, database D1 `abdyas-blog`, schema in
-  `migrations/`): a post shows its read count and approved responses. A reader posts a
+  `migrations/`): a post shows its read count and approved responses; the post lists show
+  each post's response and read counts (one `GET /api/counts` call) and clap count. A reader posts a
   response with a name and text (no account, Turnstile check); it waits until the owner
   approves it on `/admin`, and the owner gets an email notice. Replies go one level deep;
   the owner's reply shows with an Author tag. Reads and claps count once per browser
@@ -33,7 +35,8 @@ MUI React components.
   `/sitemap-index.xml`.
 - `public/sw.js` removes the offline service worker the Gatsby version installed.
 - Claps: [Lyket](https://lyket.dev); the public key comes from the build variable
-  `PUBLIC_LYKET_API_KEY`. Contact form: posts to `https://abdyas.dev/api/contact` (the home Worker, same Turnstile check as the home page; it allows this origin by CORS).
+  `PUBLIC_LYKET_API_KEY`. The lists read all their counts in one batched Lyket call, without
+  a Lyket session id (`src/lib/claps.js`). Contact form: posts to `https://abdyas.dev/api/contact` (the home Worker, same Turnstile check as the home page; it allows this origin by CORS).
 
 ## Security
 
@@ -61,7 +64,7 @@ MUI React components.
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321
+npm run dev        # http://localhost:4321, hot reload; /api goes to dev:api below
 npm run build      # astro build, Pagefind index, then smoke tests on dist/
 npm test           # smoke tests only (needs a build)
 npm run preview    # serve dist/
@@ -71,6 +74,12 @@ npm run dev:api    # after a build: local D1 + Worker on http://localhost:8787 (
 `.dev.vars` (git-ignored) for `dev:api`: `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`
 (Turnstile's always-pass test secret), `CONTACT_EMAIL` and `DEV_EMAIL` (any address;
 `DEV_EMAIL` skips Access on localhost only). Mail is only simulated locally.
+
+Run `npm run dev` with `ASTRO_DEV_BACKGROUND=0` when an AI agent starts it: Astro 7 then puts
+the server in the background with a 30 s start limit, which the slow `/mnt/e` drive misses.
+
+The page background `public/bg-doodle.webp` is cut from a free Freepik/Magnific illustration
+("Illustration of social media concept", file 18312); its credit line is UNVERIFIED.
 
 One-time Cloudflare setup for the API, done 2026-12-15 (each step changes the live account):
 1. `npx wrangler d1 create abdyas-blog`, put its id in `wrangler.jsonc`, then

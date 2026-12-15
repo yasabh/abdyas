@@ -12,14 +12,13 @@ import SvgIcon from "@mui/material/SvgIcon"
 import TextField from "@mui/material/TextField"
 import Typography from "@mui/material/Typography"
 
-import CheckIcon from "@mui/icons-material/Check"
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
 
-import { panelHeading } from "./PinnedPosts"
 import { firstTime, forget, getJson, postJson } from "../lib/api.js"
 import { humanToken } from "../lib/turnstile.js"
 
 const LIMITS = { name: 50, body: 2000 } // same as worker/index.js
+const panelHeading = { color: "text.primary", fontSize: "16px !important", letterSpacing: 0, fontWeight: "500", lineHeight: "20px" }
 const SORTS = { relevant: "Most relevant", recent: "Most recent" }
 
 /** Counts this visit once per browser, then loads the count and the approved responses.
@@ -65,6 +64,16 @@ function ClapIcon(props) {
 
 const linkButton = { p: 0, minWidth: 0, color: "text.secondary", textTransform: "none", fontWeight: 400, textDecoration: "underline", "&:hover": { textDecoration: "underline", background: "none" } }
 const pillButton = { borderRadius: "2rem", textTransform: "none", fontWeight: 500 }
+// form fields: the usual border, with the code block's corners (0.3em = 4.8px, owner)
+const fieldCorners = {
+  // a shade darker than the page in both themes (owner)
+  "& .MuiOutlinedInput-root": theme => ({
+    borderRadius: "4.8px",
+    bgcolor: "rgba(0, 0, 0, 0.03)",
+    ...theme.applyStyles("dark", { bgcolor: "rgba(0, 0, 0, 0.15)" }),
+  }),
+  "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderWidth: "1px" }, // focus: colour only, not 2px (owner)
+}
 
 /** Name + text + Turnstile. `parentId` makes it a reply. */
 function ResponseForm({ slug, parentId = null, onCancel, onSent }) {
@@ -96,16 +105,20 @@ function ResponseForm({ slug, parentId = null, onCancel, onSent }) {
     <Box component="form" noValidate onSubmit={onSubmit} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
         <Avatar sx={{ width: 32, height: 32, bgcolor: "divider" }} />
-        <TextField name="name" placeholder="Name" size="small" fullWidth required inputProps={{ maxLength: LIMITS.name, "aria-label": "Name" }} />
+        <TextField name="name" placeholder="Name" size="small" fullWidth required inputProps={{ maxLength: LIMITS.name, "aria-label": "Name" }} sx={fieldCorners} />
       </Box>
-      <TextField name="body" placeholder="What are your thoughts?" multiline minRows={3} required autoFocus inputProps={{ maxLength: LIMITS.body, "aria-label": "Response" }} />
+      <TextField name="body" placeholder="What are your thoughts?" multiline minRows={3} required autoFocus inputProps={{ maxLength: LIMITS.body, "aria-label": "Response" }} sx={fieldCorners} />
       <div ref={widget} />
       {error && (
         <Typography role="alert" variant="body2" sx={{ color: "error.main" }}>
           {error}
         </Typography>
       )}
-      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
+      {/* the approval note sits beside the buttons it is about (owner) */}
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+        <Typography variant="caption" sx={{ color: "text.secondary", mr: "auto" }}>
+          Shows after I approve it. No email, no account.
+        </Typography>
         <Button size="small" variant="outlined" color="inherit" onClick={onCancel} sx={{ ...pillButton, borderColor: "divider" }}>
           Cancel
         </Button>
@@ -113,9 +126,6 @@ function ResponseForm({ slug, parentId = null, onCancel, onSent }) {
           {sending ? "Sending" : "Respond"}
         </Button>
       </Box>
-      <Typography variant="caption" sx={{ color: "text.secondary" }}>
-        Shows after I approve it. No email, no account.
-      </Typography>
     </Box>
   )
 }
@@ -149,6 +159,18 @@ function WriteBox({ slug }) {
   )
 }
 
+// The sort menu copies the canvas menu (agenthub tools/artifacts/static/app.css .menu, owner):
+// 4px inset, 12px corners; items 34px high with 6px corners; hover a soft pill; the picked one an
+// accent wash on the same pill, no tick.
+const menuPaper = { mt: 0.5, minWidth: 180, p: "4px", border: 1, borderColor: "divider", borderRadius: "12px", backgroundImage: "none" }
+const menuItem = {
+  height: 34, minHeight: 34, px: "10px", borderRadius: "6px", fontSize: "14px",
+  "& + &": { mt: "2px" },
+  "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": {
+    bgcolor: theme => `color-mix(in srgb, ${theme.palette.primary.main} 22%, transparent)`,
+  },
+}
+
 function SortMenu({ sort, onSort }) {
   const [anchor, setAnchor] = React.useState(null)
   const pick = key => {
@@ -160,10 +182,14 @@ function SortMenu({ sort, onSort }) {
       <Button size="small" onClick={e => setAnchor(e.currentTarget)} endIcon={<ExpandMoreIcon />} sx={{ px: 0, minWidth: 0, fontSize: "12px", letterSpacing: ".04em" }}>
         {SORTS[sort]}
       </Button>
-      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+      <Menu
+        anchorEl={anchor}
+        open={Boolean(anchor)}
+        onClose={() => setAnchor(null)}
+        slotProps={{ paper: { elevation: 8, sx: menuPaper }, list: { sx: { p: 0 } } }}
+      >
         {Object.entries(SORTS).map(([key, label]) => (
-          <MenuItem key={key} selected={key === sort} onClick={() => pick(key)} sx={{ fontSize: "14px", gap: 1 }}>
-            <Box sx={{ width: 16, display: "inline-flex" }}>{key === sort && <CheckIcon sx={{ fontSize: 16 }} />}</Box>
+          <MenuItem key={key} selected={key === sort} onClick={() => pick(key)} sx={menuItem}>
             {label}
           </MenuItem>
         ))}

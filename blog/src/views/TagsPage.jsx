@@ -1,20 +1,20 @@
 
 import Layout from "../components/Layout"
-import TopicFrame, { topicTitle } from "./TopicHeader"
-
-import Box from "@mui/material/Box"
-import Chip from "@mui/material/Chip"
+import TopicFrame from "./TopicHeader"
 
 export default function TagsPage({ site }) {
   const n = site.tags.length
   return (
-    <Layout active="topics" title={topicTitle("Story Topics")} site={site}>
+    // every topic is in the list already: the right rail shows no topics block here
+    <Layout active="topics" site={site} topics={null}>
       <TopicFrame heading={`${n > 1 ? `${n} topics` : `${n} topic`} to read about`} linkText="Back home" linkHref="/">
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+        <div className="tp-c">
           {site.tags.map(tag => (
-            <Chip key={tag.name} component="a" href={tag.path} label={`${tag.name} (${tag.count})`} clickable />
+            <a key={tag.name} className="nw-c tc" href={tag.path}>
+              {tag.name} <span>({tag.count})</span>
+            </a>
           ))}
-        </Box>
+        </div>
       </TopicFrame>
     </Layout>
   )

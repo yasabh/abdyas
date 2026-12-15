@@ -8,8 +8,7 @@ export async function getStaticPaths() {
   const posts = await getPosts()
   return (await getTags()).map(tag => ({
     params: { tag: kebabCase(tag.name) },
-    // The Gatsby tag query did not fetch category, so tag pages show no category chip.
-    props: { tag: tag.name, posts: posts.filter(p => p.tags.includes(tag.name)).map(p => ({ ...card(p), category: null })) },
+    props: { tag: tag.name, posts: posts.filter(p => p.tags.includes(tag.name)).map(card) },
   }))
 }
 

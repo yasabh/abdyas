@@ -20,8 +20,6 @@ const { post, more } = Astro.props
 const { Content } = await render(post.entry)
 const cover = await getImage({ src: post.entry.data.featuredImage, width: 1384 })
 const site = await getSiteData()
-// Gatsby's previous/next query fetched no category and the image at its own ratio.
-const neighbour = p => ({ ...card(p), category: null, thumb: card(p).thumbNatural })
 const date = post.date.toLocaleDateString("en-US", { timeZone: "UTC" }) // 11/20/2026, as the old search showed
 ---
 <Base title={post.title} description={post.description || post.excerpt} image={cover.src}>
@@ -41,7 +39,7 @@ const date = post.date.toLocaleDateString("en-US", { timeZone: "UTC" }) // 11/20
       imageHeight: post.entry.data.featuredImage.height,
     }}
     tags={post.tags.map(name => ({ name, path: tagPath(name) }))}
-    more={more.map(neighbour)}
+    more={more.map(card)}
   >
     <span data-pagefind-meta={`title:${post.title}`} hidden></span>
     <span data-pagefind-meta={`date:${date}`} hidden></span>

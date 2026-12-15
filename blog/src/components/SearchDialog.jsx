@@ -40,6 +40,8 @@ const iconBox = Icon => (
 )
 
 const markSx = { "* > mark": { backgroundColor: "unset", color: "primary.main" } }
+// text.disabled is under 4.5:1 on the light theme's panels: secondary there
+const quiet = { color: "text.disabled", ".mode-light &": { color: "text.secondary" } }
 
 function PageHit({ hit }) {
   return (
@@ -49,7 +51,7 @@ function PageHit({ hit }) {
         primary={
           <>
             <span dangerouslySetInnerHTML={{ __html: hit.title }} />
-            <Typography sx={{ color: "text.disabled", display: "inline" }}>－{hit.date}</Typography>
+            <Typography sx={{ ...quiet, display: "inline" }}>－{hit.date}</Typography>
           </>
         }
         secondary={<span dangerouslySetInnerHTML={{ __html: hit.excerpt }} />}
@@ -70,7 +72,7 @@ function TagHit({ hit }) {
         primary={
           <>
             <span dangerouslySetInnerHTML={{ __html: hit.title }} />
-            <Typography sx={{ color: "text.disabled", display: "inline" }}>－{hit.count}</Typography>
+            <Typography sx={{ ...quiet, display: "inline" }}>－{hit.count}</Typography>
           </>
         }
         sx={markSx}
@@ -84,7 +86,7 @@ function HitsInIndex({ name, hits, Hit }) {
     <>
       <List
         subheader={
-          <ListSubheader component="div" sx={{ background: "none", color: "text.disabled" }}>
+          <ListSubheader component="div" sx={{ background: "none", ...quiet }}>
             {name}
           </ListSubheader>
         }
@@ -142,7 +144,7 @@ export default function SearchDialog({ open, handleClose, tags = [] }) {
           mx: "1rem",
           width: "100%",
           maxWidth: "720px",
-          borderRadius: "12px",
+          borderRadius: "28px", // a pill while empty, as the rail's search box (owner)
           border: "1px solid",
           borderColor: "divider",
           "@media (max-width: 600px)": { marginTop: "2rem" },
@@ -182,6 +184,7 @@ export default function SearchDialog({ open, handleClose, tags = [] }) {
                     textTransform: "none",
                     color: "text.secondary",
                     borderColor: "divider",
+                    borderRadius: "2rem",
                   }}
                 >
                   esc
