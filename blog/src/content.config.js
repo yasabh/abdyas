@@ -17,6 +17,8 @@ const posts = defineCollection({
       category: z.string().optional(),
       tags: z.array(z.string()).default([]),
       featuredImage: image(),
+      // square list thumbnail (owner: a cover cropped square cuts its text); none: the cover's centre
+      thumbnail: image().optional(),
       pinned: z.boolean().default(false),
     }),
 })

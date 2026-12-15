@@ -31,11 +31,9 @@ export async function getPosts() {
   cache = await Promise.all(
     entries.map(async entry => {
       const { remarkPluginFrontmatter } = await render(entry)
-      const [square, wide, natural] = await Promise.all([
-        getImage({ src: entry.data.featuredImage, width: 200, height: 200, fit: "cover", position: "attention" }),
-        getImage({ src: entry.data.featuredImage, width: 200, height: 133, fit: "cover", position: "attention" }),
-        getImage({ src: entry.data.featuredImage, width: 200 }),
-      ])
+      // list thumbnail: the post's own square thumbnail, else the centre of the cover cropped square
+      const thumbSource = entry.data.thumbnail ?? entry.data.featuredImage
+      const square = await getImage({ src: thumbSource, width: 200, height: 200, fit: "cover", position: "centre" })
       return {
         entry,
         id: entry.id,
@@ -52,8 +50,6 @@ export async function getPosts() {
         timeToRead: Math.ceil(readingTime(entry.body ?? "").minutes),
         excerpt: remarkPluginFrontmatter.excerpt ?? "",
         thumb: square.src,
-        thumbWide: wide.src,
-        thumbNatural: natural.src,
       }
     })
   )
@@ -62,6 +58,8 @@ export async function getPosts() {
 
 // Card data for React islands: plain values only.
 export const card = p => ({
+  id: p.id, // the API's key for counts
+  lyketId: p.lyketId,
   slug: p.slug,
   title: p.title,
   description: p.description,
@@ -71,8 +69,6 @@ export const card = p => ({
   timeToRead: p.timeToRead,
   excerpt: p.excerpt,
   thumb: p.thumb,
-  thumbWide: p.thumbWide,
-  thumbNatural: p.thumbNatural,
 })
 
 // Tags with counts, sorted like Gatsby's group (plain string order: capitals first).
