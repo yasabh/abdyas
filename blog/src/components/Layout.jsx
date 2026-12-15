@@ -132,18 +132,15 @@ export default function Layout(props) {
   )
 }
 
-/** Up to 16 topics for the right rail: most posts first, then A to Z. */
-const OPEN_SEARCH = "open-search"
-
 /** The rail's search box: opens the search dialog. The shortcut hint is drawn as keys, ⌘ K on Apple
-    systems, Ctrl K elsewhere (known only in the browser). Also used by the post's end rail. */
-export function SearchBox() {
+    systems, Ctrl K elsewhere (known only in the browser). */
+function SearchBox({ onOpen }) {
   const [modifierKey, setModifierKey] = React.useState("⌘")
   React.useEffect(() => {
     if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModifierKey("Ctrl")
   }, [])
   return (
-    <button type="button" className="c-search" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH))}>
+    <button type="button" className="c-search" onClick={onOpen}>
       <span>Search</span>
       <span>
         <kbd>{modifierKey}</kbd>+<kbd>K</kbd>
@@ -152,13 +149,15 @@ export function SearchBox() {
   )
 }
 
+/** Up to 16 topics for the right rail: most posts first, then A to Z. */
 const topTopics = tags => [...tags].sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1)).slice(0, 16)
 
 /**
  * `topics`: the right rail's topic chips (default: the site's top 16; null: no topics block).
  * `ownTopics`: they belong to this page (a post's topics): no "All topics" link.
  */
-function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", site, topics, ownTopics = false, children }) {
+// railEnd: shown at the end of the right rail, under the topics (the post's More stories)
+function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", site, topics, ownTopics = false, railEnd, children }) {
   const { toggle } = useMode()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
@@ -193,13 +192,8 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
         setSearchOpen(true)
       }
     }
-    const onAsk = () => setSearchOpen(true) // a SearchBox outside this layout (the post's end rail)
     document.addEventListener("keydown", onKey)
-    window.addEventListener(OPEN_SEARCH, onAsk)
-    return () => {
-      document.removeEventListener("keydown", onKey)
-      window.removeEventListener(OPEN_SEARCH, onAsk)
-    }
+    return () => document.removeEventListener("keydown", onKey)
   }, [])
 
   return (
@@ -248,7 +242,7 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
           <div className="c-grid">
             <main className="nw">{children}</main>
             <aside className="c-right">
-              <SearchBox />
+              <SearchBox onOpen={() => setSearchOpen(true)} />
               <Socials />
               {railTopics && (
                 <div className="c-topics">
@@ -267,6 +261,7 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
                   </div>
                 </div>
               )}
+              {railEnd}
             </aside>
             <aside className="c-left">
               <div className="nw-news">
