@@ -99,6 +99,11 @@ button.c-search { background-color: rgba(0, 0, 0, 0.03); }
 /* every image gets the code block's corners (0.3em = 4.8px, owner) */
 .post-body img { border-radius: 4.8px; }
 .ms { margin-top: 40px; }
+/* the post's end rail: fixed where the rail's search was (rail's left edge, 89px down), desktop only */
+.er { position: fixed; top: 89px; left: calc(50% + 348px); width: 260px; z-index: 1000; display: flex; flex-direction: column; }
+.er .ms { margin-top: 24px; }
+@media (max-width: 1180px) { .er { display: none; } }
+@media (min-width: 1181px) { .pe-more { display: none; } }
 .ms-h { font: 500 12px/20px Roboto, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mui-palette-text-secondary); margin: 0 0 4px; }
 .ms-i { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 16px 0; text-decoration: none; color: inherit; }
 .ms-i + .ms-i { border-top: 1px solid var(--mui-palette-divider); }
@@ -125,6 +130,8 @@ button.c-search { background-color: rgba(0, 0, 0, 0.03); }
 .nw-c, .nw-all, .c-search, .c-foot a, .nw-e h2 a, .pm-n, .ms-t, .sb-x, .tt, .MuiButton-root, .MuiIconButton-root {
   transition: background-color 1s ease, color 1s ease, border-color 1s ease !important;
 }
+/* back to top also keeps its 0.5s fade in and out (PostPage FADE_MS), which the rule above would drop */
+.tt { transition: opacity 0.5s ease, color 1s ease !important; }
 @media (prefers-reduced-motion: reduce) {
   .nw-c, .nw-all, .c-search, .c-foot a, .nw-e h2 a, .pm-n, .ms-t, .sb-x, .tt, .MuiButton-root, .MuiIconButton-root { transition: none !important; }
 }

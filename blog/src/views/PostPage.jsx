@@ -2,7 +2,7 @@
 // static HTML rendered by Astro from MDX.
 import * as React from "react"
 
-import Layout from "../components/Layout"
+import Layout, { SearchBox } from "../components/Layout"
 import ProgressAppBar from "../components/ProgressAppBar"
 import Responses, { responseCount, usePostResponses } from "../components/Responses"
 import { ChipRow, ClapIcon, ResponseIcon } from "../components/PostItem"
@@ -89,11 +89,52 @@ function ImageZoom() {
 // The OS share sheet where the browser has one (phones, macOS, Windows); else copy the link.
 // Desktop only (frame.css): fixed just right of the post once the reader has scrolled down; a grey
 // circle with its name centred under it (owner).
+const FADE_MS = 500 // end rail and back to top fade in and out over 0.5 s (owner)
+
+/** Shows once the reader is within `distance` px of the page's end; hides again only when the
+    rail's own column (search, GitHub, topics) is back on screen going up (owner), so the two never
+    show at once and the stories stay while reading back. */
+function useEndRailShown(distance = 700) {
+  const [shown, setShown] = React.useState(false)
+  React.useEffect(() => {
+    const check = () => {
+      const page = document.documentElement
+      const rail = document.querySelector(".c-right > :last-child") // its last box; the column itself is page-tall
+      // fade out 300px before the rail's last box comes down past the top bar (56px), so the two never overlap
+      const railOnScreen = rail ? rail.getBoundingClientRect().bottom > 56 - 300 : window.scrollY < 600
+      if (railOnScreen) setShown(false)
+      else if (window.scrollY + window.innerHeight >= page.scrollHeight - distance) setShown(true)
+    }
+    check()
+    window.addEventListener("scroll", check, { passive: true })
+    window.addEventListener("resize", check)
+    return () => {
+      window.removeEventListener("scroll", check)
+      window.removeEventListener("resize", check)
+    }
+  }, [distance])
+  return shown
+}
+
+// Desktop only (frame.css .er): near the end of a post, Search and More stories fade in where the
+// rail's search was, fixed in the right column (owner); they fade out once the rail is back.
+function EndRail({ more }) {
+  const shown = useEndRailShown()
+  return (
+    <Fade in={shown} timeout={FADE_MS}>
+      <aside className="er" aria-label="Search and more stories">
+        <SearchBox />
+        <MoreStories more={more} />
+      </aside>
+    </Fade>
+  )
+}
+
 function BackToTop() {
   const shown = useScrollTrigger({ disableHysteresis: true, threshold: 800 })
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
   return (
-    <Fade in={shown}>
+    <Fade in={shown} timeout={FADE_MS}>
       <button type="button" className="tt" onClick={toTop}>
         <span className="tt-c">
           <UpIcon />
@@ -153,6 +194,7 @@ export default function PostPage({ site, post, tags, more, children }) {
     <Layout site={site} topics={tags} ownTopics>
       <ProgressAppBar text={post.title} percent={percent} />
       <BackToTop />
+      <EndRail more={more} />
       {tags.length > 0 && <ChipRow tags={tags} />}
       <article itemScope itemType="http://schema.org/Article" data-pagefind-body>
         <header>
@@ -184,7 +226,8 @@ export default function PostPage({ site, post, tags, more, children }) {
           </div>
         </header>
         <div className="post-body">{children}</div>
-        {/* End of the post: claps, share, responses and three more stories, on every size */}
+        {/* End of the post: claps, share, responses and three more stories (on desktop the stories
+            show in the end rail instead, so they are never on screen twice) */}
         <div data-pagefind-ignore>
           <div className="pe">
             <ClapAction claps={claps} />
@@ -192,7 +235,9 @@ export default function PostPage({ site, post, tags, more, children }) {
             <span className="pe-t">Clap if you liked it</span>
           </div>
           {responses && <Responses slug={post.slug} responses={responses.responses} />}
-          <MoreStories more={more} />
+          <div className="pe-more">
+            <MoreStories more={more} />
+          </div>
         </div>
         <ImageZoom />
       </article>

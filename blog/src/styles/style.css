@@ -39,9 +39,10 @@ body {
   background-image: radial-gradient(60rem 30rem at 10% -10%, var(--page-glow), transparent 70%);
   background-repeat: no-repeat;
 }
-/* Page background: one doodle picture in the top left corner only, fading out (owner) (public/bg-doodle.webp, a free Freepik/Magnific illustration, credit
-   in the footer) used as a mask, so its colour is --page-doodle in each theme; the post column stays
-   plain (16px clear each side, then an 80px fade), as the approved mockup abdyas.redesign-home-bg. */
+/* Page background: one doodle picture (public/bg-doodle.webp, from a free Freepik/Magnific
+   illustration) used as a mask, so its colour is --page-doodle in each theme, fading out from its
+   middle; the post column stays plain (16px clear each side, then an 80px fade). Desktop: beside
+   the left rail; narrower: in the top left corner; phones: none. */
 body::before {
   content: "";
   position: fixed;
@@ -65,16 +66,19 @@ body::before {
   mask-composite: intersect, intersect;
 }
 @media (min-width: 1181px) {
-  /* the post column sits 20px left of centre; the doodle is centred on the left rail's
-     "Enjoying the content?" box (rail centre 50% - 498px, box middle ~150px down), then 100px
+  /* Parallax (owner): the left doodle moves up at 1.5% of the scroll speed; Layout.jsx sets
+     --doodle-shift on <html> (never for readers who ask for reduced motion). The post column sits 20px left of centre; the left doodle is centred on the left rail's
+     "Enjoying the content?" box (rail centre 50% - 498px, box middle ~150px down), then 140px
      further right (owner), and fades out from its middle. A percentage here is of
-     (window - 676px), so its left edge 50% - 736px is written 50% - 398px; its top -188px, then 60px lower (owner). */
+     (window - 676px), so its left edge 50% - 696px is written 50% - 358px; its top -188px, then 60px lower (owner). */
   body::before {
     --plain-left: 328px;
     --plain-right: 288px;
     --corner: radial-gradient(closest-side, #000 45%, transparent);
-    -webkit-mask-position: calc(50% - 398px) -128px, 0 0, calc(50% - 398px) -128px;
-    mask-position: calc(50% - 398px) -128px, 0 0, calc(50% - 398px) -128px;
+    -webkit-mask-position: calc(50% - 358px) -128px, 0 0, calc(50% - 358px) -128px;
+    mask-position: calc(50% - 358px) -128px, 0 0, calc(50% - 358px) -128px;
+    transform: translate3d(0, calc(-1 * var(--doodle-shift, 0px)), 0); /* moved by the GPU: smooth */
+    will-change: transform;
   }
 }
 @media (max-width: 640px) {

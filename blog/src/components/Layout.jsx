@@ -133,6 +133,25 @@ export default function Layout(props) {
 }
 
 /** Up to 16 topics for the right rail: most posts first, then A to Z. */
+const OPEN_SEARCH = "open-search"
+
+/** The rail's search box: opens the search dialog. The shortcut hint is drawn as keys, ⌘ K on Apple
+    systems, Ctrl K elsewhere (known only in the browser). Also used by the post's end rail. */
+export function SearchBox() {
+  const [modifierKey, setModifierKey] = React.useState("⌘")
+  React.useEffect(() => {
+    if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModifierKey("Ctrl")
+  }, [])
+  return (
+    <button type="button" className="c-search" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH))}>
+      <span>Search</span>
+      <span>
+        <kbd>{modifierKey}</kbd>+<kbd>K</kbd>
+      </span>
+    </button>
+  )
+}
+
 const topTopics = tags => [...tags].sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1)).slice(0, 16)
 
 /**
@@ -146,10 +165,24 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
   const [notice, setNotice] = React.useState("") // a short note, e.g. for a feature still being built
   const railTopics = topics === undefined ? topTopics(site.tags) : topics
 
-  // the shortcut hint, drawn as keys: ⌘ K on Apple systems, Ctrl K elsewhere (known only in the browser)
-  const [modifierKey, setModifierKey] = React.useState("⌘")
   React.useEffect(() => {
-    if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModifierKey("Ctrl")
+    // parallax: the background doodle (style.css body::before) moves up at 1.5% of the scroll speed
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const root = document.documentElement
+    let frame = 0
+    const update = () => {
+      frame = 0
+      root.style.setProperty("--doodle-shift", `${(window.scrollY * 0.015).toFixed(2)}px`) // no rounding: no 1px jumps
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   React.useEffect(() => {
@@ -160,8 +193,13 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
         setSearchOpen(true)
       }
     }
+    const onAsk = () => setSearchOpen(true) // a SearchBox outside this layout (the post's end rail)
     document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
+    window.addEventListener(OPEN_SEARCH, onAsk)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      window.removeEventListener(OPEN_SEARCH, onAsk)
+    }
   }, [])
 
   return (
@@ -210,12 +248,7 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
           <div className="c-grid">
             <main className="nw">{children}</main>
             <aside className="c-right">
-              <button type="button" className="c-search" onClick={() => setSearchOpen(true)}>
-                <span>Search</span>
-                <span>
-                  <kbd>{modifierKey}</kbd>+<kbd>K</kbd>
-                </span>
-              </button>
+              <SearchBox />
               <Socials />
               {railTopics && (
                 <div className="c-topics">
