@@ -445,20 +445,21 @@
      background-color: #1a1a1a;
      border-radius: 0.3em;
      margin: 2rem 0 1rem;
-     padding: 1.5rem 2rem;
+     padding: 1rem;
      overflow: auto;
      /* border: 1px solid rgba(255, 255, 255, 0.12); */
 
  }
 
-@media screen and (max-width: 600px) {
-    .gatsby-highlight {
-        padding: 1rem;
-    }
-}
-
  .gatsby-highlight pre[class*="language-"].line-numbers {
      padding: 0;
      padding-left: 2.8em;
      overflow: initial;
+ }
+
+ /* Narrower gutter on its left side only: the numbers sit closer to the block edge,
+    the gap between number and code stays the same. */
+ .gatsby-highlight .line-numbers .line-numbers-rows {
+     left: -3.3em;
+     width: 2.5em;
  }
