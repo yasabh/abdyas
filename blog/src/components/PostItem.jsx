@@ -23,6 +23,25 @@ export function ResponseIcon({ size = 16 }) {
   )
 }
 
+// reading time and reads as icons (owner), drawn like ResponseIcon
+export function ClockIcon({ size = 16 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  )
+}
+
+export function EyeIcon({ size = 16 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
 /** Claps (Lyket), responses and reads (our API) per post id, loaded after the page shows. Each source
     fills in on its own; a failed one just leaves its counts out. Posts the API leaves out have 0. */
 export function usePostCounts(posts) {
@@ -44,25 +63,37 @@ export function usePostCounts(posts) {
 }
 
 export function PostEntry({ data, counts }) {
+  const withCounts = counts !== undefined
   return (
     <article className="nw-e" itemScope itemType="http://schema.org/Article">
       <div className="nw-t">
         {/* one line on top (owner): the date left; reading time, reads, claps and responses at the far
-            right. The icons are on every post so the list looks the same, a number only when above 0 */}
+            right, or reading time beside the date when the list has no counts (home). A count of 0
+            shows nothing, not even its icon (owner) */}
         <div className="nw-m nw-r">
           <span>{data.dateLong}</span>
-          <span className="nw-rt">
-            {`${data.timeToRead} min read`}
-            {counts.reads !== null && ` · ${counts.reads.toLocaleString("en-US")} ${counts.reads === 1 ? "read" : "reads"}`}
+          <span className={withCounts ? "nw-n nw-rt" : "nw-n"} title="Reading time">
+            <ClockIcon />
+            {`${data.timeToRead} min`}
           </span>
-          <span className="nw-n" title="Claps">
-            <ClapIcon />
-            {counts.claps > 0 && counts.claps.toLocaleString("en-US")}
-          </span>
-          <span className="nw-n" title="Responses">
-            <ResponseIcon />
-            {counts.responses > 0 && counts.responses.toLocaleString("en-US")}
-          </span>
+          {counts?.reads > 0 && (
+            <span className="nw-n" title="Reads">
+              <EyeIcon />
+              {counts.reads.toLocaleString("en-US")}
+            </span>
+          )}
+          {counts?.claps > 0 && (
+            <span className="nw-n" title="Claps">
+              <ClapIcon />
+              {counts.claps.toLocaleString("en-US")}
+            </span>
+          )}
+          {counts?.responses > 0 && (
+            <span className="nw-n" title="Responses">
+              <ResponseIcon />
+              {counts.responses.toLocaleString("en-US")}
+            </span>
+          )}
         </div>
         <h2>
           <a href={data.slug}>{data.title || data.slug}</a>
@@ -76,19 +107,20 @@ export function PostEntry({ data, counts }) {
   )
 }
 
-/** A list of posts; `heading` and `Icon` (an MUI icon) make it a titled section. */
+/** A list of posts; `heading` makes it a titled section, `Icon` (an MUI icon) goes before it. Without
+    `countsOf` the entries show reading time only (the home page). */
 export function PostSection({ heading, Icon, posts, countsOf }) {
   if (posts.length === 0) return null
   return (
     <section className="nw-sec">
       {heading && (
         <h2 className="nw-h">
-          <Icon fontSize="inherit" />
+          {Icon && <Icon fontSize="inherit" />}
           <span>{heading}</span>
         </h2>
       )}
       {posts.map(post => (
-        <PostEntry key={post.slug} data={post} counts={countsOf(post)} />
+        <PostEntry key={post.slug} data={post} counts={countsOf?.(post)} />
       ))}
     </section>
   )

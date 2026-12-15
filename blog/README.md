@@ -22,8 +22,9 @@ MUI React components.
   whose alt text is the caption (write the alt as the caption) and opens full size on tap;
   the post ends with Claps, Share, Responses and three More stories.
 - Responses and reads (API in `worker/index.js`, database D1 `abdyas-blog`, schema in
-  `migrations/`): a post shows its read count and approved responses; the post lists show
-  each post's response and read counts (one `GET /api/counts` call) and clap count. A reader posts a
+  `migrations/`): a post shows its read count and approved responses; the topic lists show
+  each post's response and read counts (one `GET /api/counts` call) and clap count; the home
+  list shows reading time only. A reader posts a
   response with a name and text (no account, Turnstile check); it waits until the owner
   approves it on `/admin`, and the owner gets an email notice. Replies go one level deep;
   the owner's reply shows with an Author tag. Reads and claps count once per browser

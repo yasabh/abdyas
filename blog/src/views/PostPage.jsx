@@ -5,7 +5,7 @@ import * as React from "react"
 import Layout, { SearchBox } from "../components/Layout"
 import ProgressAppBar from "../components/ProgressAppBar"
 import Responses, { responseCount, usePostResponses } from "../components/Responses"
-import { ChipRow, ClapIcon, ResponseIcon } from "../components/PostItem"
+import { ChipRow, ClapIcon, ClockIcon, EyeIcon, ResponseIcon } from "../components/PostItem"
 import { useClaps } from "../lib/claps.js"
 
 import Box from "@mui/material/Box"
@@ -28,7 +28,13 @@ function MoreStories({ more }) {
       {more.map(item => (
         <a key={item.slug} className="ms-i" href={item.slug}>
           <div>
-            <p className="nw-m">{`${item.dateShort} · ${item.timeToRead} min read`}</p>
+            <div className="nw-m nw-r">
+              <span>{item.dateShort}</span>
+              <span className="nw-n" title="Reading time">
+                <ClockIcon />
+                {`${item.timeToRead} min`}
+              </span>
+            </div>
             <p className="ms-t">{item.title}</p>
           </div>
           <span className="nw-i">
@@ -130,6 +136,16 @@ function EndRail({ more }) {
   )
 }
 
+// the header's response icon glides down to the responses (owner) instead of jumping there
+function scrollToResponses(event) {
+  const target = document.getElementById("responses")
+  if (!target) return // the plain link still works
+  event.preventDefault()
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  target.scrollIntoView({ behavior: still ? "auto" : "smooth" })
+  history.replaceState(null, "", "#responses")
+}
+
 function BackToTop() {
   const shown = useScrollTrigger({ disableHysteresis: true, threshold: 800 })
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
@@ -201,15 +217,24 @@ export default function PostPage({ site, post, tags, more, children }) {
           <div className="pm" data-pagefind-ignore>
             <div className="pm-a">
               <span className="rs-av">AY</span>
-              <p className="pm-d">
-                {`${post.dateLong} · ${post.timeToRead} min read`}
-                {responses && ` · ${number(responses.reads)} ${responses.reads === 1 ? "read" : "reads"}`}
-              </p>
+              <div className="pm-d">
+                <span>{post.dateLong}</span>
+                <span className="nw-n" title="Reading time">
+                  <ClockIcon />
+                  {`${post.timeToRead} min`}
+                </span>
+                {responses?.reads > 0 && (
+                  <span className="nw-n" title="Reads">
+                    <EyeIcon />
+                    {number(responses.reads)}
+                  </span>
+                )}
+              </div>
             </div>
             <div className="pm-b">
               <ClapAction claps={claps} />
               {responses && (
-                <a className="pm-n" href="#responses" aria-label="Responses">
+                <a className="pm-n" href="#responses" aria-label="Responses" onClick={scrollToResponses}>
                   <ResponseIcon size={ACTION_ICON} />
                   {count > 0 && number(count)}
                 </a>
