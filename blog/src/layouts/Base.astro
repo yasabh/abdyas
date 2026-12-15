@@ -16,7 +16,7 @@ import "prismjs/plugins/line-numbers/prism-line-numbers.css"
 import "../styles/post-body.css"
 import { SITE } from "../lib/posts.js"
 
-const { title, description = SITE.description, image } = Astro.props
+const { title, description = SITE.description, image, noindex = false } = Astro.props
 // home: site first; other pages: page first, so tabs show what the page is
 const fullTitle = Astro.url.pathname === "/" ? `${SITE.title} · ${title}` : `${title} · ${SITE.title}`
 ---
@@ -27,6 +27,7 @@ const fullTitle = Astro.url.pathname === "/" ? `${SITE.title} · ${title}` : `${
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={new URL(image, SITE.url).href} />}

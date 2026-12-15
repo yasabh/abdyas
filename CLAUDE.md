@@ -7,9 +7,10 @@ blog.abdyas.dev. Each part has its own README; they win on domain facts, this fi
 
 - `_home/` — home page: static files in `_home/public/` + Cloudflare Worker `_home/src/worker.js`
   (email reveal and contact form behind Turnstile). How to edit, run and deploy: `_home/README.md`.
-- `blog/` — Astro blog (MUI React islands, posts in `content/blog/posts/`): static Worker
-  `abdyas-blog` (`blog/wrangler.jsonc`), built and deployed by Workers Builds on every push
-  to `main`. How it works: `blog/README.md`.
+- `blog/` — Astro blog (MUI React islands, posts in `content/blog/posts/`): Worker
+  `abdyas-blog` (`blog/wrangler.jsonc`) serving the static pages plus the responses/reads API
+  in `blog/worker/` (D1, owner-only `/admin` behind Cloudflare Access), built and deployed by
+  Workers Builds on every push to `main`. How it works: `blog/README.md`.
 - `docs/adr/` — decisions and the options rejected (why a Worker, why the email is hidden).
 
 ## Commands
@@ -23,6 +24,7 @@ cd _home && npm run deploy          # deploy the home page
 cd blog && npm run dev              # blog locally (no search: Pagefind runs only in build)
 cd blog && npm run build            # astro build + Pagefind + smoke tests on blog/dist
 cd blog && npm run preview          # serve blog/dist locally
+cd blog && npm run dev:api          # after a build: local D1 + blog Worker API (needs blog/.dev.vars)
 ```
 
 ## Rules

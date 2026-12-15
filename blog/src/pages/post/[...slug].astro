@@ -29,6 +29,7 @@ const date = post.date.toLocaleDateString("en-US", { timeZone: "UTC" }) // 11/20
     client:load
     site={site}
     post={{
+      slug: post.id,
       title: post.title,
       description: post.description,
       author: "", // Gatsby read frontmatter.author, which no post sets

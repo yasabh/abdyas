@@ -1,7 +1,7 @@
 # blog.abdyas.dev
 
 The blog: an [Astro](https://astro.build) static site served by the Cloudflare Worker
-`abdyas-blog` (static assets only). Look and layout come from the
+`abdyas-blog` (static pages plus a small API in `worker/`). Look and layout come from the
 [Gatsby Medium Blog](https://github.com/BrianRuizy/gatsby-medium-blog) template, kept as
 MUI React components.
 
@@ -18,7 +18,15 @@ MUI React components.
 - Every post gets these without extra work: text in self-hosted Charis SIL (the free Charter
   design, so Windows and Android match Mac); an image alone in a paragraph becomes a figure
   whose alt text is the caption (write the alt as the caption) and opens full size on tap;
-  the post ends with Claps, plus More stories on phones and tablets (the right panel is hidden there).
+  the post ends with Share, Claps and Responses, plus More stories on phones and tablets (the right
+  panel is hidden there).
+- Responses and reads (API in `worker/index.js`, database D1 `abdyas-blog`, schema in
+  `migrations/`): a post shows its read count and approved responses. A reader posts a
+  response with a name and text (no account, Turnstile check); it waits until the owner
+  approves it on `/admin`, and the owner gets an email notice. Replies go one level deep;
+  the owner's reply shows with an Author tag. Reads and claps count once per browser
+  (localStorage), so the numbers are approximate. Decision and options rejected:
+  [ADR 0005](../docs/adr/0005-responses-on-the-blog-worker.md).
 - Search: [Pagefind](https://pagefind.app) indexes `dist/` after the build; the dialog
   loads `/pagefind/pagefind.js`. Not available in `npm run dev`.
 - RSS at `/rss.xml` (the home page build reads its newest post), sitemap at
@@ -34,7 +42,20 @@ MUI React components.
   script (`security.csp` in `astro.config.mjs`); both policies apply.
 - A new third-party host (image, API, form) must be added to the CSP in `_headers`, or the
   browser blocks it.
-- No secrets: the Lyket key is public by design.
+- The API (`worker/index.js`): every state change is POST + JSON + same `Origin`; SQL uses
+  bound parameters only; Workers rate limits per caller (IPv4, or IPv6 /64; only a key) and
+  site-wide (writes stay under D1's free daily limit); at most 200 responses waiting; name
+  1-50 and text 1-2000 characters, a name containing "abdyas" is refused; Turnstile tokens
+  must come from this host. It stores no email, IP or cookie, and Workers invocation logs
+  are off (they would keep each request's IP). Responses render as plain text (links are
+  not clickable).
+- `/admin` and `/api/admin/*`: Cloudflare Access lets only the owner in, and the Worker
+  checks the Access token again on every call (signature, audience, issuer, expiry, email).
+  `/admin` has `noindex` and is left out of the sitemap and search.
+- Secrets live in Cloudflare (`npx wrangler secret put <NAME>`), never in the repo: the Lyket
+  key is public by design; the API needs `TURNSTILE_SECRET`, `CONTACT_EMAIL`, `OWNER_EMAIL`,
+  `ACCESS_TEAM`, `ACCESS_AUD`. Secrets, not dashboard vars: `wrangler deploy` removes vars
+  that are not in `wrangler.jsonc`.
 
 ## Run and deploy
 
@@ -44,7 +65,23 @@ npm run dev        # http://localhost:4321
 npm run build      # astro build, Pagefind index, then smoke tests on dist/
 npm test           # smoke tests only (needs a build)
 npm run preview    # serve dist/
+npm run dev:api    # after a build: local D1 + Worker on http://localhost:8787 (needs .dev.vars)
 ```
+
+`.dev.vars` (git-ignored) for `dev:api`: `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`
+(Turnstile's always-pass test secret), `CONTACT_EMAIL` and `DEV_EMAIL` (any address;
+`DEV_EMAIL` skips Access on localhost only). Mail is only simulated locally.
+
+One-time Cloudflare setup for the API (each step changes the live account):
+1. `npx wrangler d1 create abdyas-blog`, put its id in `wrangler.jsonc`, then
+   `npx wrangler d1 migrations apply DB --remote`.
+2. `npx wrangler secret put` for `TURNSTILE_SECRET` (same as the home Worker),
+   `CONTACT_EMAIL`, `OWNER_EMAIL`, `ACCESS_TEAM`, `ACCESS_AUD`.
+3. Zero Trust: an Access application for `blog.abdyas.dev/admin` and
+   `blog.abdyas.dev/api/admin`, allowing only the owner's email; its AUD tag is `ACCESS_AUD`.
+4. The `send_email` binding needs Email Routing on abdyas.dev with `CONTACT_EMAIL` as a
+   verified destination (already true for the home Worker's contact form). UNVERIFIED for
+   this Worker until the first deploy.
 
 Deploy: push to `main`. Workers Builds (root `blog`, build `npm run build`, deploy
 `npx wrangler deploy`) publishes `dist/` to blog.abdyas.dev. Node version: `.nvmrc`;

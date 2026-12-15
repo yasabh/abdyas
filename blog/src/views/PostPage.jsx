@@ -3,6 +3,7 @@ import * as React from "react"
 
 import Layout from "../components/Layout"
 import ProgressAppBar from "../components/ProgressAppBar"
+import Responses, { responseCount, usePostResponses } from "../components/Responses"
 import { ClampTypography, panelHeading } from "../components/PinnedPosts"
 
 import Avatar from "@mui/material/Avatar"
@@ -172,9 +173,9 @@ function ShareButton({ title }) {
   )
 }
 
-// End of the post: share and claps on every size; More stories only on phones and tablets,
-// where the right panel (which shows it on desktop) is hidden.
-function PostEnd({ title, lyketId, more }) {
+// End of the post: share, claps and responses on every size; More stories only on phones and
+// tablets, where the right panel (which shows it on desktop) is hidden.
+function PostEnd({ title, lyketId, more, children }) {
   return (
     <Box
       data-pagefind-ignore
@@ -195,6 +196,7 @@ function PostEnd({ title, lyketId, more }) {
           Clap if you liked it
         </Typography>
       </Box>
+      {children}
       <Box sx={{ display: "none", "@media (max-width: 1080px)": { display: "block" } }}>
         <MoreStories more={more} />
       </Box>
@@ -204,6 +206,7 @@ function PostEnd({ title, lyketId, more }) {
 
 export default function PostPage({ site, post, tags, more, children }) {
   const [percent, setPercent] = React.useState(0)
+  const responses = usePostResponses(post.slug) // null until loaded, or when the API is down
 
   React.useEffect(() => {
     const onScroll = () => {
@@ -253,11 +256,17 @@ export default function PostPage({ site, post, tags, more, children }) {
                     {post.dateLong}
                     <Box component="span" sx={{ display: "inline", "@media (max-width: 600px)": { display: "none" } }}>
                       &nbsp;&bull;&nbsp;{post.timeToRead + " min read"}
+                      {responses && <>&nbsp;&bull;&nbsp;{responses.reads.toLocaleString("en-US")} {responses.reads === 1 ? "read" : "reads"}</>}
                     </Box>
                   </Typography>
                 </Stack>
               </Box>
               <Stack direction="row" spacing={0.5} alignItems="center">
+                {responses && (
+                  <Button href="#responses" size="small" variant="outlined" color="inherit" sx={{ mr: 0.5, borderRadius: "2rem", borderColor: "divider", textTransform: "none", whiteSpace: "nowrap" }}>
+                    Responses ({responseCount(responses.responses)})
+                  </Button>
+                )}
                 <ShareButton title={post.title} />
                 <Box
                   sx={{
@@ -319,7 +328,9 @@ export default function PostPage({ site, post, tags, more, children }) {
             </Box>
           </header>
           <div className="post-body">{children}</div>
-          <PostEnd title={post.title} lyketId={post.lyketId} more={more} />
+          <PostEnd title={post.title} lyketId={post.lyketId} more={more}>
+            {responses && <Responses slug={post.slug} responses={responses.responses} />}
+          </PostEnd>
         </Container>
         <ImageZoom />
       </article>

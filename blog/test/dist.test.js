@@ -3,6 +3,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { gunzipSync } from "node:zlib"
 import { CONTENT_DIR } from "../../content-dir.mjs"
 
 const DIST = new URL("../dist/", import.meta.url)
@@ -64,4 +65,34 @@ test("pages and scripts call no third-party host except analytics, Lyket and Tur
   const banned = /framerusercontent\.com|flaticon\.com|api\.github\.com|b-r\.io|fonts\.googleapis|getform\.io/
   const files = ["index.html", ...readdirSync(new URL("_astro/", DIST)).filter(f => f.endsWith(".js")).map(f => `_astro/${f}`)]
   for (const f of files) assert.doesNotMatch(read(f), banned, f)
+})
+
+// --- the owner's /admin page stays private ---
+
+test("/admin is built, tells search engines to stay away", () => {
+  assert.match(read("admin/index.html"), /<meta name="robots" content="noindex, nofollow">/)
+})
+
+test("/admin is in neither the sitemap, the RSS feed nor the search index", () => {
+  assert.doesNotMatch(read("sitemap-0.xml"), /\/admin/)
+  assert.doesNotMatch(read("rss.xml"), /\/admin/)
+  assert.doesNotMatch(read("admin/index.html"), /data-pagefind-body/)
+  // Pagefind fragments are gzip files that hold each indexed page's url.
+  const urls = readdirSync(new URL("pagefind/fragment/", DIST))
+    .map(f => gunzipSync(readFileSync(new URL(`pagefind/fragment/${f}`, DIST))).toString("latin1").match(/"url":"([^"]*)"/)?.[1])
+  assert.ok(urls.length > 0)
+  assert.deepEqual(urls.filter(u => !u?.startsWith("/post/")), [])
+})
+
+test("post pages are not marked noindex", () => {
+  for (const p of posts) assert.doesNotMatch(read(`post/${p}/index.html`), /name="robots"/, p)
+})
+
+test("no email address is in any built page, and no Worker secret name is in the site", () => {
+  const all = readdirSync(DIST, { recursive: true }).filter(f => /\.(html|xml|js|json|txt|webmanifest)$/.test(f))
+  for (const f of all) {
+    // Vendor scripts carry authors' addresses in comments: only pages and feeds are checked for those.
+    if (/\.(html|xml)$/.test(f)) assert.doesNotMatch(read(f), /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, f)
+    assert.doesNotMatch(read(f), /cloudflareaccess|ACCESS_AUD|OWNER_EMAIL|TURNSTILE_SECRET|CONTACT_EMAIL/, f)
+  }
 })
