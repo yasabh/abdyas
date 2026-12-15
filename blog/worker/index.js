@@ -8,6 +8,7 @@
 //
 // Public:
 //   GET  /api/responses?post=<slug>                     -> {reads, responses}  (approved only)
+//   GET  /api/counts                                    -> {<slug>: {responses, reads}}  (approved top-level; posts with neither left out)
 //   POST /api/reads     {post}                          -> {reads}
 //   POST /api/responses {post, name, body, parent_id?, token} -> {ok}  (saved as pending)
 //   POST /api/claps     {id}                            -> {claps}
@@ -21,6 +22,7 @@ const AUTHOR_NAME = "abdyas";
 const LIMITS = { name: 50, body: 2000 };
 const MAX_PENDING = 200; // a flood of spam stops here until the owner clears it
 const MAX_LISTED = 500; // responses returned per call, newest first
+const MAX_COUNTED = 1000; // posts in one /api/counts answer; the blog has far fewer
 const MAX_BODY_BYTES = 8 * 1024; // a request body; the largest real one is about 4 KB
 const SLUG_RE = /^\d{4}\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const JWKS_CACHE_MS = 60 * 60 * 1000;
@@ -271,6 +273,20 @@ const PUBLIC_ROUTES = {
         WHERE post = ? AND status = 'approved' ORDER BY id DESC LIMIT ?`)
       .bind(post, MAX_LISTED).all();
     return { reads: reads?.count ?? 0, responses: results.map(publicResponse) };
+  },
+
+  // Response and read counts for the post lists (home, topics): one call instead of one per post.
+  async "GET /api/counts"(call) {
+    await withinLimit(call.env.RATE_COUNT, call.caller);
+    const { results } = await call.env.DB.prepare(
+      `SELECT post, SUM(responses) AS responses, SUM(reads) AS reads FROM (
+          SELECT post, COUNT(*) AS responses, 0 AS reads FROM responses
+           WHERE status = 'approved' AND parent_id IS NULL GROUP BY post
+          UNION ALL
+          SELECT post, 0, count FROM reads WHERE count > 0)
+        GROUP BY post ORDER BY post LIMIT ?`)
+      .bind(MAX_COUNTED).all();
+    return Object.fromEntries(results.map((r) => [r.post, { responses: r.responses, reads: r.reads }]));
   },
 
   async "POST /api/reads"(call) {

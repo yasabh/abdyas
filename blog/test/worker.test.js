@@ -196,6 +196,48 @@ test("a slug that is not a built post is refused on every route and writes nothi
   assert.equal((await post("/api/reads", { post: POST })).status, 200);
 });
 
+// --- public: response counts for the post lists ---
+
+test("counts hold only approved top-level responses, per post", async () => {
+  const top = seed();
+  seed();
+  seed({ parent: top, name: "abdyas", author: 1 }); // a reply
+  seed({ status: "pending" });
+  seed({ post: OTHER_POST });
+  const { status, body, headers } = await call("/api/counts");
+  assert.equal(status, 200);
+  assert.deepEqual(body, { [POST]: { responses: 2, reads: 0 }, [OTHER_POST]: { responses: 1, reads: 0 } });
+  assert.equal(headers.get("cache-control"), "no-store");
+});
+
+test("counts add each post's reads, also for a post with no response yet", async () => {
+  seed();
+  await post("/api/reads", { post: POST });
+  await post("/api/reads", { post: POST });
+  await post("/api/reads", { post: OTHER_POST });
+  assert.deepEqual((await call("/api/counts")).body, {
+    [POST]: { responses: 1, reads: 2 },
+    [OTHER_POST]: { responses: 0, reads: 1 },
+  });
+});
+
+test("counts leave out posts with no approved response and no read, so none at all is an empty object", async () => {
+  assert.deepEqual((await call("/api/counts")).body, {});
+  seed({ status: "pending" });
+  assert.deepEqual((await call("/api/counts")).body, {});
+  assert.deepEqual((await call("/api/counts?post=2026/nope")).body, {}); // query ignored
+});
+
+test("counts stop at the per-caller limit, keyed by the caller, and a POST is not found", async () => {
+  seed();
+  limitAnswer.count = false;
+  assert.equal((await call("/api/counts", { ip: "192.0.2.9" })).status, 429);
+  assert.deepEqual(limiterCalls, [{ name: "count", key: "192.0.2.9" }]);
+  limitAnswer.count = true;
+  assert.equal((await call("/api/counts")).status, 200);
+  assert.equal((await post("/api/counts", {})).status, 404);
+});
+
 // --- public: counting reads and claps ---
 
 test("a read adds one and creates the row on the first read", async () => {
