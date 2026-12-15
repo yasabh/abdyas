@@ -40,8 +40,9 @@ cd blog && npm run preview          # serve blog/dist locally
   and in git-ignored `_home/.dev.vars`; never in a committed file.
 - The email address must never appear in HTML, JS or config the browser can fetch; it is
   served only by `POST /api/email` after a Turnstile check. Same goal for the blog.
-- No tracking: no third-party scripts except Cloudflare Turnstile and Cloudflare Web Analytics
-  (cookieless). Anything else only with a consent banner.
+- No tracking: no third-party scripts except Cloudflare Turnstile, Cloudflare Web Analytics
+  (cookieless) and Lyket (post likes); `blog/test/dist.test.js` guards the list. Anything
+  else only with a consent banner.
 - Style follows skillbook `code-standard` (tokens from `lib/ui.css`, style by class).
   Known exception: the text fade-in on load, requested by the owner.
 - A changed post or page URL gets a 301 in `blog/public/_redirects` in the same commit
@@ -57,7 +58,8 @@ cd blog && npm run preview          # serve blog/dist locally
 - `withBusy()` replaces a button's whole content: keep icons outside the button.
 - The worker runs only for `/api/*`: page headers go in `_home/public/_headers`, and
   www → apex is a Cloudflare Redirect Rule, not code.
-- Turnstile never yields a token in the agenthub headless browser: test forms in a real browser.
+- Turnstile never passes silently in the agenthub browser (one click on the box may give a
+  token): test forms in a real browser.
 - The reverse-shell/Defender post trips Opus 5.5's cyber safeguard whatever the prompt says:
   work on it with Opus 4.8.
 

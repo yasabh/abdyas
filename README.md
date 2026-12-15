@@ -48,6 +48,16 @@ cd blog && npm install && npm run dev      # blog at http://localhost:4321
 
 Logs and rollback: Cloudflare dashboard → Workers → the Worker → Logs / Deployments.
 
+Gotchas:
+- Build variables go under Worker → Settings → Build → "Build variables and secrets"; the
+  create wizard takes only one.
+- A Pages custom domain leaves its DNS record behind: the Worker custom domain fails (code
+  100117) until both are gone.
+- Without `content/`, both builds silently use `content.example/`: a deploy from a fresh
+  clone publishes the sample.
+- Astro 7 `astro dev` detaches: stop it with `npx astro dev stop`.
+- The home build reads the blog RSS, so it fails while the blog is redeploying: retry.
+
 ## Maintenance
 
 - Dependencies: once a month (first week), run skillbook `update-deps` in `_home/` and
