@@ -26,12 +26,12 @@ html { scrollbar-gutter: stable; }
 /* Page background: gatekeeper's warm paper colours, a soft glow top left, and a thin line
    grid at the top of the page that fades out, so nothing sits behind the article text. */
 :root {
-  --page-line: rgba(40, 60, 110, 0.05);
+  --page-doodle: rgba(40, 60, 110, 0.15); /* light needs three times the dark's .05 to show (owner) */
   --page-glow: rgba(59, 91, 219, 0.08);
 }
 body.dark-mode,
 html.pre-dark body:not(.light-mode) {
-  --page-line: rgba(236, 235, 225, 0.055);
+  --page-doodle: rgba(236, 235, 225, 0.05);
   --page-glow: rgba(233, 218, 172, 0.09);
 }
 body {
@@ -39,20 +39,44 @@ body {
   background-image: radial-gradient(60rem 30rem at 10% -10%, var(--page-glow), transparent 70%);
   background-repeat: no-repeat;
 }
+/* Page background: one doodle picture in the top left corner only, fading out (owner) (public/bg-doodle.webp, a free Freepik/Magnific illustration, credit
+   in the footer) used as a mask, so its colour is --page-doodle in each theme; the post column stays
+   plain (16px clear each side, then an 80px fade), as the approved mockup abdyas.redesign-home-bg. */
 body::before {
   content: "";
-  position: absolute;
+  position: fixed;
   z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 460px;
+  inset: 0;
   pointer-events: none;
-  background-image:
-    linear-gradient(var(--page-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--page-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 75% 100% at 50% 0%, #000 10%, transparent 78%);
-  mask-image: radial-gradient(ellipse 75% 100% at 50% 0%, #000 10%, transparent 78%);
+  background-color: var(--page-doodle);
+  --plain-left: 316px;
+  --plain-right: 316px;
+  --plain: linear-gradient(90deg, #000 calc(50% - var(--plain-left) - 96px), transparent calc(50% - var(--plain-left) - 16px), transparent calc(50% + var(--plain-right) + 16px), #000 calc(50% + var(--plain-right) + 96px));
+  --corner: radial-gradient(farthest-side at 0 0, #000 50%, transparent);
+  -webkit-mask-image: url("/bg-doodle.webp"), var(--plain), var(--corner);
+  mask-image: url("/bg-doodle.webp"), var(--plain), var(--corner);
+  -webkit-mask-size: 676px 676px, 100% 100%, 676px 676px; /* 1.3x the first 520px (owner) */
+  mask-size: 676px 676px, 100% 100%, 676px 676px;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in, source-in;
+  mask-composite: intersect, intersect;
+}
+@media (min-width: 1181px) {
+  /* the post column sits 20px left of centre; the doodle is centred on the left rail's
+     "Enjoying the content?" box (rail centre 50% - 498px, box middle ~150px down), then 100px
+     further right (owner), and fades out from its middle. A percentage here is of
+     (window - 676px), so its left edge 50% - 736px is written 50% - 398px; its top -188px, then 60px lower (owner). */
+  body::before {
+    --plain-left: 328px;
+    --plain-right: 288px;
+    --corner: radial-gradient(closest-side, #000 45%, transparent);
+    -webkit-mask-position: calc(50% - 398px) -128px, 0 0, calc(50% - 398px) -128px;
+    mask-position: calc(50% - 398px) -128px, 0 0, calc(50% - 398px) -128px;
+  }
+}
+@media (max-width: 640px) {
+  body::before { display: none; } /* phones: no room beside the text */
 }
