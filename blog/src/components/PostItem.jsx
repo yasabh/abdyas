@@ -47,11 +47,12 @@ export function PostEntry({ data, counts }) {
   return (
     <article className="nw-e" itemScope itemType="http://schema.org/Article">
       <div className="nw-t">
-        {/* one line on top (owner): date, reading time and reads, then claps and responses; the icons
-            are on every post so the list looks the same, a number only when above 0 */}
+        {/* one line on top (owner): the date left; reading time, reads, claps and responses at the far
+            right. The icons are on every post so the list looks the same, a number only when above 0 */}
         <div className="nw-m nw-r">
-          <span>
-            {`${data.dateLong} · ${data.timeToRead} min read`}
+          <span>{data.dateLong}</span>
+          <span className="nw-rt">
+            {`${data.timeToRead} min read`}
             {counts.reads !== null && ` · ${counts.reads.toLocaleString("en-US")} ${counts.reads === 1 ? "read" : "reads"}`}
           </span>
           <span className="nw-n" title="Claps">

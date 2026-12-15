@@ -69,6 +69,7 @@ button.c-search { background-color: rgba(0, 0, 0, 0.03); }
 .nw-d { margin: 8px 0 0; font: 400 17px/28px var(--post-serif); color: var(--post-body); }
 .nw-r { display: flex; align-items: center; gap: 14px; font-size: 13px; line-height: 18px; color: var(--mui-palette-text-secondary); }
 .nw-n { display: inline-flex; align-items: center; gap: 5px; }
+.nw-rt { margin-left: auto; } /* reading time, reads and the counts at the line's far right (owner) */
 .nw-n svg { flex: none; }
 .nw-i { flex: none; display: block; width: 72px; height: 72px; border-radius: 4.8px; overflow: hidden; }
 .nw-i img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
