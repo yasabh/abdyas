@@ -18,6 +18,8 @@ copyFileSync(`${CONTENT_DIR}/blog/avatar.png`, new URL("./public/avatar.png", im
 export default defineConfig({
   site: "https://blog.abdyas.dev",
   trailingSlash: "ignore",
+  // The dev toolbar covers the footer line in `npm run dev`; it never ships to the live site.
+  devToolbar: { enabled: false },
   // /admin is owner-only (Cloudflare Access): keep it out of the sitemap.
   integrations: [mdx(), react(), sitemap({ filter: page => !new URL(page).pathname.startsWith("/admin") })],
   // Script hashes in a <meta> CSP; the rest of the policy is in public/_headers.
@@ -40,5 +42,13 @@ export default defineConfig({
   },
   vite: {
     ssr: { noExternal: ["@mui/material", "@mui/icons-material", "@mui/system", "@mui/utils"] },
+    // `npm run dev` (hot reload) sends /api to the Worker of `npm run dev:api` (wrangler, :8787).
+    server: {
+      proxy: { "/api": "http://localhost:8787" },
+      // post images live in the content folder beside blog/; the dev server may read them
+      fs: { allow: [".", CONTENT_DIR] },
+      // WSL on a Windows drive (/mnt/e) sends no file-change events: poll, or hot reload never fires
+      watch: { usePolling: true, interval: 300 },
+    },
   },
 })
