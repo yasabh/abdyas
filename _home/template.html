@@ -85,26 +85,31 @@
     <span>© <span id="year">2026</span> Abdyas</span>
   </footer>
 
+  <!-- Contact and privacy popups, the same as the blog's (Popup.jsx): a centered box with an X from
+       600px up, a bottom sheet below. -->
   <dialog id="privacy" aria-labelledby="privacy-h">
+    <form method="dialog"><button class="x" aria-label="Close" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
     <div class="privacy-box">
       <h2 id="privacy-h">Privacy Policy</h2>
 {{privacy}}
       <form class="privacy-actions" method="dialog">
-        <button class="action pri">Got it</button>
+        <button class="pill-btn">Got it</button>
       </form>
     </div>
   </dialog>
-  <!-- Contact sheet, opened by Contact in the header (and by a link to #contact); same layout as the blog's. -->
+  <!-- Contact, opened by Contact in the header (and by a link to #contact). -->
   <dialog id="contact" aria-labelledby="contact-h">
+    <form method="dialog"><button class="x" aria-label="Close" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
     <div class="contact-box">
       <h2 id="contact-h">Reach me out</h2>
       <p class="lead" id="contactLead">Have any questions, feedback or want to say hi? Fill the form, or <button class="inline-link" id="contactEmail" type="button">email me</button>, whichever is convenient.</p>
+      <!-- the blog's response form fields: placeholders instead of labels -->
       <form id="msg" novalidate>
-        <label class="field"><input name="name" placeholder=" " required maxlength="100" autocomplete="name"><span>Name *</span></label>
-        <label class="field"><input name="email" type="email" placeholder=" " required maxlength="200" autocomplete="email"><span>Email *</span></label>
-        <label class="field"><textarea name="message" placeholder="Something nice 😅" required maxlength="4000" rows="3"></textarea><span>Message *</span></label>
+        <input class="field" name="name" placeholder="Name" aria-label="Name" required maxlength="100" autocomplete="name">
+        <input class="field" name="email" type="email" placeholder="Email" aria-label="Email" required maxlength="200" autocomplete="email">
+        <textarea class="field" name="message" placeholder="Something nice 😅" aria-label="Message" required maxlength="4000" rows="3"></textarea>
         <div class="ts" id="tsForm"></div>
-        <button class="send" id="send" type="submit">Send</button>
+        <div class="send-row"><button class="pill-btn" id="send" type="submit">Send</button></div>
       </form>
       <!-- Replaces the form once a message is sent; opening the sheet again brings the form back. -->
       <p class="done" id="done" role="status" hidden>Sent. Thank you!</p>
