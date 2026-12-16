@@ -4,6 +4,8 @@ import { getImage } from "astro:assets"
 import kebabCase from "lodash/kebabCase.js"
 import readingTime from "reading-time"
 
+import privacyText from "@content/home/privacy.md?raw" // alias in astro.config.mjs
+
 export const SITE = {
   title: "blog.abdyas.dev",
   author: "Abdyas",
@@ -85,5 +87,18 @@ export async function getSiteData() {
   const posts = await getPosts()
   // Pinned in file order (Gatsby listed them unsorted, so by path).
   const pinned = posts.filter(p => p.pinned).sort((a, b) => (a.id < b.id ? -1 : 1))
-  return { pinned: pinned.map(card), tags: await getTags() }
+  return { pinned: pinned.map(card), tags: await getTags(), privacy: privacySummary() }
+}
+
+/** The "## Summary" paragraphs of the home page's privacy.md: the privacy popup, the same text on both sites. */
+function privacySummary() {
+  const section = privacyText.split(/^## /m).find(s => /^summary\s*$/i.test(s.split("\n")[0])) // as the home build.js
+  if (!section) throw new Error("privacy.md: needs a ## Summary section")
+  return section
+    .split("\n")
+    .slice(1)
+    .join("\n")
+    .split(/\n\s*\n/)
+    .map(p => p.trim().replace(/\s*\n\s*/g, " "))
+    .filter(Boolean)
 }

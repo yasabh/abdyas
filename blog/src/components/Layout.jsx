@@ -5,6 +5,7 @@ import * as React from "react"
 
 import BottomNav from "./BottomNav"
 import ContactDrawer from "./ContactDrawer"
+import { PrivacyPopup } from "./Popup"
 import SearchDialog from "./SearchDialog"
 import Socials from "./Socials"
 
@@ -161,6 +162,7 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
   const { toggle } = useMode()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [contactOpen, setContactOpen] = React.useState(false)
+  const [privacyOpen, setPrivacyOpen] = React.useState(false)
   const [notice, setNotice] = React.useState("") // a short note, e.g. for a feature still being built
   const railTopics = topics === undefined ? topTopics(site.tags) : topics
 
@@ -279,11 +281,22 @@ function LayoutBody({ isRootPath = false, active = isRootPath ? "stories" : "", 
               <span className="c-sep" aria-hidden="true">
                 |
               </span>
-              {/* the policy covers every subdomain; it lives on the home site */}
-              <a href="https://abdyas.dev/privacy">Privacy</a>
+              {/* the policy covers every subdomain: its summary opens as the home page's popup does;
+                  the link to the full page on the home site still works without script or in a new tab */}
+              <a
+                href="https://abdyas.dev/privacy"
+                onClick={e => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                  e.preventDefault()
+                  setPrivacyOpen(true)
+                }}
+              >
+                Privacy
+              </a>
             </div>
           </footer>
         </div>
+        <PrivacyPopup open={privacyOpen} onClose={() => setPrivacyOpen(false)} paragraphs={site.privacy} />
         <BottomNav isRootPath={isRootPath} onToggleTheme={toggle} showFor={showFor} />
         <Snackbar
           open={Boolean(notice)}

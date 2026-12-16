@@ -27,6 +27,13 @@ test("every post in <content>/blog/posts has a page at /post/<year>/<slug>/", ()
 
 // --- the feed the home page build reads (_home/build.js) ---
 
+test("the privacy popup carries the home page's privacy summary", () => {
+  const summary = readFileSync(`${CONTENT_DIR}/home/privacy.md`, "utf8").split(/^## summary\s*$/im)[1]
+  assert.ok(summary, "privacy.md has a ## Summary")
+  const start = summary.trim().split(/[,.\n]/)[0] // first words, free of characters HTML would escape
+  assert.ok(read("index.html").includes(start), start)
+})
+
 test("the RSS feed lists every post with a title, a blog link and a date", () => {
   // Same parsing as _home/build.js: if this fails, the home deploy fails too.
   const text = (item, tag) => item.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`))?.[1].trim() ?? ""

@@ -42,6 +42,8 @@ export default defineConfig({
   },
   vite: {
     ssr: { noExternal: ["@mui/material", "@mui/icons-material", "@mui/system", "@mui/utils"] },
+    // the content folder for build-time imports (e.g. the home page's privacy.md in lib/posts.js)
+    resolve: { alias: { "@content": CONTENT_DIR } },
     // `npm run dev` (hot reload) sends /api to the Worker of `npm run dev:api` (wrangler, :8787).
     server: {
       proxy: { "/api": "http://localhost:8787" },

@@ -63,9 +63,9 @@ function ClapIcon(props) {
 }
 
 const linkButton = { p: 0, minWidth: 0, color: "text.secondary", textTransform: "none", fontWeight: 400, textDecoration: "underline", "&:hover": { textDecoration: "underline", background: "none" } }
-const pillButton = { borderRadius: "2rem", textTransform: "none", fontWeight: 500 }
-// form fields: the usual border, with the code block's corners (0.3em = 4.8px, owner)
-const fieldCorners = {
+export const pillButton = { borderRadius: "2rem", textTransform: "none", fontWeight: 500 }
+// form fields: the usual border, with the code block's corners (0.3em = 4.8px, owner); the contact form uses them too
+export const fieldCorners = {
   // a shade darker than the page in both themes (owner)
   "& .MuiOutlinedInput-root": theme => ({
     borderRadius: "4.8px",
