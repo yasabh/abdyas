@@ -128,12 +128,15 @@ export function PostSection({ heading, Icon, posts, countsOf }) {
 
 /** Phones and tablets: every topic chip in one row that scrolls sideways (owner's pick); no "All topics". */
 export function ChipRow({ tags }) {
-  // the right-edge fade says "more this way": none when every chip fits or the row is at its end
+  // an edge fades where there is more that way: the right until the row's end, the left once it
+  // is scrolled, both the same (owner)
   const row = React.useRef(null)
   const [atEnd, setAtEnd] = React.useState(false)
+  const [scrolled, setScrolled] = React.useState(false)
   const check = React.useCallback(() => {
     const el = row.current
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
+    setScrolled(el.scrollLeft > 1)
   }, [])
   React.useEffect(() => {
     const watch = new ResizeObserver(check) // also after styles and fonts change the chip widths
@@ -144,7 +147,7 @@ export function ChipRow({ tags }) {
   return (
     <div className="nw-top">
       <h3>Topics</h3>
-      <div ref={row} className={atEnd ? "nw-chips at-end" : "nw-chips"} onScroll={check}>
+      <div ref={row} className={["nw-chips", atEnd && "at-end", scrolled && "scrolled"].filter(Boolean).join(" ")} onScroll={check}>
         {tags.map(tag => (
           <a key={tag.name} className="nw-c" href={tag.path}>
             {tag.name}

@@ -47,10 +47,12 @@ button.c-search { background-color: rgba(0, 0, 0, 0.03); }
 .nw-top { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
 /* the row's name, as the rail's "Topics" heading on desktop; one line with the chips (owner) */
 .nw-top h3 { flex: none; margin: 0; font: 500 12px/20px Roboto, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mui-palette-text-secondary); }
-/* one row of every chip that scrolls sideways (owner's pick); the right edge fades to show there is more */
-.nw-chips { flex: 1 1 0; display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+/* one row of every chip that scrolls sideways (owner's pick); an edge fades where there is more
+   that way, the left and the right alike (owner) */
+.nw-chips { --fade-l: 0px; --fade-r: 40px; flex: 1 1 0; display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); }
 .nw-chips::-webkit-scrollbar { display: none; }
-.nw-chips.at-end { -webkit-mask-image: none; mask-image: none; }
+.nw-chips.scrolled { --fade-l: 40px; }
+.nw-chips.at-end { --fade-r: 0px; }
 .nw-h { display: flex; align-items: center; gap: 6px; font: 500 12px/20px Roboto, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mui-palette-text-secondary); margin: 0; }
 .nw-h svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
 .nw-sec + .nw-sec { margin-top: 32px; }
