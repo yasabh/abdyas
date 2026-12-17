@@ -60,31 +60,31 @@ function ClapAction({ claps }) {
   )
 }
 
-// the image popup has no box: the image alone on the dimmed page (owner)
-const zoomPaperSx = {
-  m: 0,
-  maxWidth: "calc(100vw - 48px)",
-  maxHeight: "calc(100vh - 48px)",
-  bgcolor: "transparent",
-  backgroundImage: "none",
-  boxShadow: "none",
-  overflow: "visible",
-}
-
-// Tap a post image (or the cover) to see it big: wide screenshots are unreadable at phone width.
-// Works for every post: any image inside a figure in the post body.
+// Tap any picture in a post (photo, screenshot or drawn SVG diagram) or the cover to see it big.
+// One rule for all of them (owner): fitted to the screen, never past its own size (an SVG's
+// viewBox), on the dimmed page with no box; only when that would be no bigger than in the post
+// (a phone), fullscreen instead, to pan sideways.
+const ZOOMABLE = ".post-body img, .post-body svg[role=img], .zoom img"
+const whiteSx = { color: "rgba(255, 255, 255, .85)", textAlign: "center" }
 function ImageZoom() {
-  const [img, setImg] = React.useState(null)
+  const [pic, setPic] = React.useState(null)
   React.useEffect(() => {
     const onClick = e => {
-      const el = e.target.closest(".post-body figure img, .zoom img")
-      if (el) setImg({ src: el.currentSrc || el.src, alt: el.alt, width: el.naturalWidth, height: el.naturalHeight })
+      const el = e.target.closest(ZOOMABLE)
+      if (!el) return
+      const shown = el.getBoundingClientRect().width
+      if (el.tagName.toLowerCase() === "svg") {
+        const box = el.viewBox.baseVal
+        setPic({ svg: el.outerHTML, alt: el.getAttribute("aria-label") || "", width: box.width || shown, height: box.height || el.getBoundingClientRect().height, shown })
+      } else {
+        setPic({ src: el.currentSrc || el.src, alt: el.alt, width: el.naturalWidth, height: el.naturalHeight, shown })
+      }
     }
     document.addEventListener("click", onClick)
     return () => document.removeEventListener("click", onClick)
   }, [])
-  if (!img) return null
-  const close = () => setImg(null)
+  if (!pic) return null
+  const close = () => setPic(null)
   const closeButton = (
     // the same small × as the contact and privacy popups (Popup.jsx), not a text button (owner)
     <IconButton onClick={close} aria-label="Close" title="Close" sx={{ width: 40, height: 40, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
@@ -93,34 +93,42 @@ function ImageZoom() {
       </svg>
     </IconButton>
   )
-  // An image that fits the screen at its own size: in the middle on the dimmed, blurred page,
-  // the × in the screen's corner; fullscreen only when the image is too big (owner).
-  const fits = img.width <= document.documentElement.clientWidth - 48 && img.height <= window.innerHeight - 140
-  if (fits) {
+  // the picture at width w, on the page colour (an SVG's theme colours and a transparent PNG
+  // stay readable on the dimmed page)
+  const picture = w =>
+    pic.svg ? (
+      <Box sx={{ width: w, flex: "none", bgcolor: "background.default", "& svg": { display: "block", width: "100% !important", height: "auto !important" } }} dangerouslySetInnerHTML={{ __html: pic.svg }} />
+    ) : (
+      <Box component="img" src={pic.src} alt={pic.alt} sx={{ display: "block", width: w, maxWidth: "none", height: "auto", flex: "none", bgcolor: "background.default" }} />
+    )
+  const screenW = document.documentElement.clientWidth
+  const fitW = Math.floor(Math.min(pic.width, screenW - 48, ((window.innerHeight - 140) * pic.width) / pic.height))
+  if (fitW > pic.shown + 1) {
     return (
-      <Dialog open onClose={close} maxWidth={false} sx={{ backdropFilter: "blur(4px)" }} slotProps={{ paper: { elevation: 0, sx: zoomPaperSx } }}>
+      <Dialog open onClose={close} maxWidth={false} sx={{ backdropFilter: "blur(4px)" }} slotProps={{ paper: { elevation: 0, sx: { m: 0, maxWidth: "none", maxHeight: "none", bgcolor: "transparent", backgroundImage: "none", boxShadow: "none", overflow: "visible" } } }}>
         <Box sx={{ position: "fixed", top: 12, right: 12, "& .MuiIconButton-root": { color: "rgba(255, 255, 255, .8)", "&:hover": { color: "#fff" } } }}>{closeButton}</Box>
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
-          <img src={img.src} alt={img.alt} style={{ display: "block", width: img.width, maxWidth: "100%", height: "auto" }} />
-          <Typography variant="body2" sx={{ color: "rgba(255, 255, 255, .85)", textAlign: "center", maxWidth: img.width }}>
-            {img.alt}
+          {picture(fitW)}
+          <Typography variant="body2" sx={{ ...whiteSx, maxWidth: fitW }}>
+            {pic.alt}
           </Typography>
         </Box>
       </Dialog>
     )
   }
-  // Too big: fullscreen, at least screen-wide, up to 1200px (or its own size), to pan sideways.
-  const width = Math.max(document.documentElement.clientWidth, Math.min(img.width, 1200))
+  // at least screen-wide, up to twice the screen (1200px at most, or its own size): bigger made
+  // a diagram a long pan on a phone
+  const width = Math.max(screenW, Math.min(pic.width, 2 * screenW, 1200))
   return (
     <Dialog open fullScreen onClose={close}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1, borderBottom: 1, borderColor: "divider" }}>
         <Typography variant="body2" sx={{ color: "text.secondary", flex: 1, minWidth: 0 }} noWrap>
-          {img.alt}
+          {pic.alt}
         </Typography>
         {closeButton}
       </Box>
       <Box sx={{ overflow: "auto", flex: 1, display: "flex", alignItems: "safe center" }}>
-        <img src={img.src} alt={img.alt} style={{ width, maxWidth: "none", height: "auto", display: "block", margin: "auto" }} />
+        <Box sx={{ m: "auto" }}>{picture(width)}</Box>
       </Box>
     </Dialog>
   )
