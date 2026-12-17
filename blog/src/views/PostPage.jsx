@@ -9,7 +9,7 @@ import { ChipRow, ClapIcon, ClockIcon, EyeIcon, ResponseIcon } from "../componen
 import { useClaps } from "../lib/claps.js"
 
 import Box from "@mui/material/Box"
-import Button from "@mui/material/Button"
+import IconButton from "@mui/material/IconButton"
 import Dialog from "@mui/material/Dialog"
 import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
@@ -60,6 +60,17 @@ function ClapAction({ claps }) {
   )
 }
 
+// the image popup has no box: the image alone on the dimmed page (owner)
+const zoomPaperSx = {
+  m: 0,
+  maxWidth: "calc(100vw - 48px)",
+  maxHeight: "calc(100vh - 48px)",
+  bgcolor: "transparent",
+  backgroundImage: "none",
+  boxShadow: "none",
+  overflow: "visible",
+}
+
 // Tap a post image (or the cover) to see it big: wide screenshots are unreadable at phone width.
 // Works for every post: any image inside a figure in the post body.
 function ImageZoom() {
@@ -67,23 +78,46 @@ function ImageZoom() {
   React.useEffect(() => {
     const onClick = e => {
       const el = e.target.closest(".post-body figure img, .zoom img")
-      if (el) setImg({ src: el.currentSrc || el.src, alt: el.alt, width: el.naturalWidth })
+      if (el) setImg({ src: el.currentSrc || el.src, alt: el.alt, width: el.naturalWidth, height: el.naturalHeight })
     }
     document.addEventListener("click", onClick)
     return () => document.removeEventListener("click", onClick)
   }, [])
   if (!img) return null
-  // At least screen-wide, up to 1200px (or its own size): pan sideways on a phone.
+  const close = () => setImg(null)
+  const closeButton = (
+    // the same small × as the contact and privacy popups (Popup.jsx), not a text button (owner)
+    <IconButton onClick={close} aria-label="Close" title="Close" sx={{ width: 40, height: 40, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </IconButton>
+  )
+  // An image that fits the screen at its own size: in the middle on the dimmed, blurred page,
+  // the × in the screen's corner; fullscreen only when the image is too big (owner).
+  const fits = img.width <= document.documentElement.clientWidth - 48 && img.height <= window.innerHeight - 140
+  if (fits) {
+    return (
+      <Dialog open onClose={close} maxWidth={false} sx={{ backdropFilter: "blur(4px)" }} slotProps={{ paper: { elevation: 0, sx: zoomPaperSx } }}>
+        <Box sx={{ position: "fixed", top: 12, right: 12, "& .MuiIconButton-root": { color: "rgba(255, 255, 255, .8)", "&:hover": { color: "#fff" } } }}>{closeButton}</Box>
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
+          <img src={img.src} alt={img.alt} style={{ display: "block", width: img.width, maxWidth: "100%", height: "auto" }} />
+          <Typography variant="body2" sx={{ color: "rgba(255, 255, 255, .85)", textAlign: "center", maxWidth: img.width }}>
+            {img.alt}
+          </Typography>
+        </Box>
+      </Dialog>
+    )
+  }
+  // Too big: fullscreen, at least screen-wide, up to 1200px (or its own size), to pan sideways.
   const width = Math.max(document.documentElement.clientWidth, Math.min(img.width, 1200))
   return (
-    <Dialog open fullScreen onClose={() => setImg(null)}>
+    <Dialog open fullScreen onClose={close}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1, borderBottom: 1, borderColor: "divider" }}>
         <Typography variant="body2" sx={{ color: "text.secondary", flex: 1, minWidth: 0 }} noWrap>
           {img.alt}
         </Typography>
-        <Button size="small" variant="outlined" onClick={() => setImg(null)} color="primary" sx={{ borderRadius: "2rem", textTransform: "none", fontWeight: 400 }}>
-          Close
-        </Button>
+        {closeButton}
       </Box>
       <Box sx={{ overflow: "auto", flex: 1, display: "flex", alignItems: "safe center" }}>
         <img src={img.src} alt={img.alt} style={{ width, maxWidth: "none", height: "auto", display: "block", margin: "auto" }} />
