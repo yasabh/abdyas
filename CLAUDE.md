@@ -50,8 +50,8 @@ cd blog && npm run dev:api          # after a build: local D1 + blog Worker API 
 - A changed post or page URL gets a 301 in `blog/public/_redirects` in the same commit
   (two lines: the bare path, and `/*` → `:splat`).
 - Writing a post: first read the style guide `content/blog/writing-style.md`, the home text
-  and every published post; update the guide only when those show a pattern it lacks, and
-  after each revision round add the owner's word changes there.
+  and only the posts not yet in its "Posts learned" list; every push of a post (new or
+  revised) adds it to that list in the same push. Rules in the guide's header.
 - A draft post's slug or title never goes into this public repo before the post is live.
   The canvas capture job lives in the private content repo (`content/mockups.json`) for that
   reason.
