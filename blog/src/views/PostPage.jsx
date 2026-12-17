@@ -103,9 +103,12 @@ function ImageZoom() {
     )
   const screenW = document.documentElement.clientWidth
   const fitW = Math.floor(Math.min(pic.width, screenW - 48, ((window.innerHeight - 140) * pic.width) / pic.height))
-  if (fitW > pic.shown + 1) {
+  // fits at its own size: always the popup (Waldo is shown at 80% of the column, a little past
+  // its own 480px, and must not go fullscreen for it, owner); too big: the popup when fitting it
+  // to the screen still shows it bigger than the post does
+  if (fitW === Math.floor(pic.width) || fitW > pic.shown + 1) {
     return (
-      <Dialog open onClose={close} maxWidth={false} sx={{ backdropFilter: "blur(4px)" }} slotProps={{ paper: { elevation: 0, sx: { m: 0, maxWidth: "none", maxHeight: "none", bgcolor: "transparent", backgroundImage: "none", boxShadow: "none", overflow: "visible" } } }}>
+      <Dialog open onClose={close} maxWidth={false} sx={{ backdropFilter: "blur(4px)", "& .MuiDialog-container": { outline: "none" } }} slotProps={{ paper: { elevation: 0, sx: { m: 0, maxWidth: "none", maxHeight: "none", bgcolor: "transparent", backgroundImage: "none", boxShadow: "none", overflow: "visible", border: 0, borderRadius: 0, outline: "none", "& *": { outline: "none" } } } }}>
         <Box sx={{ position: "fixed", top: 12, right: 12, "& .MuiIconButton-root": { color: "rgba(255, 255, 255, .8)", "&:hover": { color: "#fff" } } }}>{closeButton}</Box>
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
           {picture(fitW)}
@@ -116,9 +119,9 @@ function ImageZoom() {
       </Dialog>
     )
   }
-  // at least screen-wide, up to twice the screen (1200px at most, or its own size): bigger made
-  // a diagram a long pan on a phone
-  const width = Math.max(screenW, Math.min(pic.width, 2 * screenW, 1200))
+  // screen-wide up to twice the screen (1200px at most), never past its own size: bigger made a
+  // diagram a long pan on a phone, and upscaling made a small image blurry
+  const width = Math.min(pic.width, Math.max(screenW, Math.min(2 * screenW, 1200)))
   return (
     <Dialog open fullScreen onClose={close}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1, borderBottom: 1, borderColor: "divider" }}>
