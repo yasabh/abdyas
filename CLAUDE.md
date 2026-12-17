@@ -49,8 +49,9 @@ cd blog && npm run dev:api          # after a build: local D1 + blog Worker API 
   Known exception: the text fade-in on load, requested by the owner.
 - A changed post or page URL gets a 301 in `blog/public/_redirects` in the same commit
   (two lines: the bare path, and `/*` → `:splat`).
-- Writing a post: first read the style guide (Claude memory `blog-writing-style`), the home
-  text and the existing posts; after each revision round, add the owner's word changes there.
+- Writing a post: first read the style guide `content/blog/writing-style.md`, the home text
+  and every published post; update the guide only when those show a pattern it lacks, and
+  after each revision round add the owner's word changes there.
 - A draft post's slug or title never goes into this public repo before the post is live.
   The canvas capture job lives in the private content repo (`content/mockups.json`) for that
   reason.
